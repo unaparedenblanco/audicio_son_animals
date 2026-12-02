@@ -1,0 +1,3537 @@
+<!DOCTYPE html>
+<html lang="ca"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎵 AUDICIÓ 🎵</title>
+
+<style>
+*{
+    box-sizing: border-box;
+    user-select: none;
+}
+
+input {
+    user-select: text;
+}
+
+body{
+    margin: 0;
+    background: #0d0e12;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 10px 16px;
+}
+
+body.mode-config {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+}
+
+/* Llenç per al confeti */
+#confettiCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+header.app-header {
+    text-align: center;
+    flex-shrink: 0;
+    margin-bottom: 6px;
+}
+
+h1{
+    margin: 0;
+    font-size: clamp(1.4rem, 2.6vh, 2rem);
+    letter-spacing: 2px;
+}
+
+.subtitle{
+    font-size: clamp(0.75rem, 1.5vh, 0.95rem);
+    color: #00ff66;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+}
+
+/* Gestió de vistes */
+.view-section {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 1400px;
+    flex: 1;
+    min-height: 0;
+    animation: fadeIn 0.25s ease;
+}
+
+.view-section.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Pàgina de Selecció d'Idioma i Pàgina Inicial */
+#viewLanguage, #viewHome {
+    justify-content: center;
+}
+
+.home-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 420px;
+    background: #161922;
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid #2a2f3d;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.lang-title {
+    margin: 0 0 4px 0;
+    text-align: center;
+    font-size: 1.15rem;
+    color: #e2e8f0;
+    font-weight: 700;
+}
+
+.lang-subtitle {
+    margin: 0 0 8px 0;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
+
+.btn-lang {
+    background: #1f232d;
+    color: #ffffff;
+    border: 2px solid #3d465e;
+    padding: 16px 22px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1.15rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.btn-lang:hover {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(56, 189, 248, 0.25);
+}
+
+.btn-home {
+    background: #1f232d;
+    color: #00ff66;
+    border: 2px solid #00ff66;
+    padding: 18px 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1.15rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.btn-home:hover {
+    background: #00ff66;
+    color: #0d0e12;
+    transform: translateY(-2px);
+}
+
+.btn-home.play-game {
+    border-color: #ffcc00;
+    color: #ffcc00;
+}
+
+.btn-home.play-game:hover {
+    background: #ffcc00;
+    color: #0d0e12;
+}
+
+.btn-home.config-btn {
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+.btn-home.config-btn:hover {
+    background: #38bdf8;
+    color: #0d0e12;
+}
+
+.btn-home.lang-switch-btn {
+    border-color: #94a3b8;
+    color: #cbd5e1;
+    padding: 12px 18px;
+    font-size: 0.95rem;
+    margin-top: 4px;
+}
+
+.btn-home.lang-switch-btn:hover {
+    background: #94a3b8;
+    color: #0d0e12;
+}
+
+/* Modal contrasenya */
+.modal-overlay {
+    position: fixed;
+    top:0; left:0; width:100%; height:100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+.modal-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal {
+    background: #161922;
+    border: 1px solid #38bdf8;
+    border-radius: 16px;
+    padding: 24px;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-align: center;
+}
+
+.modal h3 {
+    margin: 0;
+    color: #38bdf8;
+    font-size: 1.2rem;
+}
+
+.modal p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #cbd5e1;
+}
+
+.pin-input {
+    width: 100%;
+    background: #0d0e12;
+    border: 2px solid #38bdf8;
+    color: white;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+    letter-spacing: 8px;
+    outline: none;
+}
+
+.modal-btns {
+    display: flex;
+    gap: 10px;
+}
+
+.modal-btn {
+    flex: 1;
+    background: #1f232d;
+    color: white;
+    border: 1px solid #3d465e;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+}
+
+.modal-btn.confirm {
+    background: #38bdf8;
+    color: #0d0e12;
+    border-color: #38bdf8;
+}
+
+.modal-btn.confirm:hover {
+    background: #0ea5e9;
+}
+
+.modal-btn:hover {
+    background: #2a3040;
+}
+
+/* Pantalla de Selecció prèvia al Joc */
+.game-setup-screen {
+    background: #161922;
+    border: 2px solid #ffcc00;
+    border-radius: 16px;
+    padding: 14px 20px;
+    width: 100%;
+    max-width: 850px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    margin: auto;
+    box-shadow: 0 0 25px rgba(255, 204, 0, 0.2);
+    flex: 1;
+    max-height: calc(100dvh - 80px);
+}
+
+.game-setup-screen h2 {
+    margin: 0;
+    color: #ffcc00;
+    text-align: center;
+    font-size: clamp(1.1rem, 2vh, 1.35rem);
+}
+
+.setup-section-title {
+    font-size: 0.88rem;
+    color: #38bdf8;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+/* Graella de pedres a dalt */
+.setup-gems-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.setup-gem-card {
+    background: #1f232d;
+    border: 2px solid #2a2f3d;
+    border-radius: 12px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: center;
+}
+
+.setup-gem-card:hover {
+    border-color: #ffcc00;
+    transform: translateY(-2px);
+}
+
+.setup-gem-card.selected {
+    border-color: #ffcc00;
+    background: rgba(255, 204, 0, 0.14);
+    box-shadow: 0 0 15px rgba(255, 204, 0, 0.45);
+}
+
+.setup-gem-card.completed {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.12);
+    opacity: 0.85;
+    cursor: default;
+}
+
+/* --- PEDRES ELEMENTALS DE FANTASIA (SVG + ANIMACIONS) --- */
+.fantasy-gem-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fantasy-gem-wrapper:hover {
+    transform: scale(1.12);
+}
+
+.gem-svg-animated {
+    overflow: visible;
+}
+
+@keyframes floatGem {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+}
+
+@keyframes pulseGlowFire {
+    0%, 100% { filter: drop-shadow(0 0 6px #ff4757) drop-shadow(0 0 12px #ffa502); }
+    50% { filter: drop-shadow(0 0 11px #ff6b81) drop-shadow(0 0 20px #fffa65); }
+}
+
+@keyframes pulseGlowWater {
+    0%, 100% { filter: drop-shadow(0 0 6px #00d2d3) drop-shadow(0 0 12px #0984e3); }
+    50% { filter: drop-shadow(0 0 11px #48dbfb) drop-shadow(0 0 20px #74b9ff); }
+}
+
+@keyframes pulseGlowEarth {
+    0%, 100% { filter: drop-shadow(0 0 6px #2ed573) drop-shadow(0 0 12px #eccc68); }
+    50% { filter: drop-shadow(0 0 11px #7bed9f) drop-shadow(0 0 20px #ffd32a); }
+}
+
+@keyframes pulseGlowAir {
+    0%, 100% { filter: drop-shadow(0 0 6px #a29bfe) drop-shadow(0 0 12px #74b9ff); }
+    50% { filter: drop-shadow(0 0 12px #dfe6e9) drop-shadow(0 0 22px #a29bfe); }
+}
+
+@keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes riseSpark {
+    0% { transform: translateY(4px) scale(0.8); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-10px) scale(0.3); opacity: 0; }
+}
+
+.gem-anim-fire { animation: floatGem 3s ease-in-out infinite, pulseGlowFire 2.2s ease-in-out infinite; }
+.gem-anim-water { animation: floatGem 3.4s ease-in-out infinite, pulseGlowWater 2.5s ease-in-out infinite; }
+.gem-anim-earth { animation: floatGem 3.8s ease-in-out infinite, pulseGlowEarth 2.8s ease-in-out infinite; }
+.gem-anim-air { animation: floatGem 2.8s ease-in-out infinite, pulseGlowAir 2s ease-in-out infinite; }
+
+.gem-orbit {
+    transform-origin: 50px 50px;
+    animation: spinSlow 8s linear infinite;
+}
+
+.gem-spark-1 { animation: riseSpark 2s ease-in infinite; }
+.gem-spark-2 { animation: riseSpark 2.5s ease-in infinite 0.8s; }
+.gem-spark-3 { animation: riseSpark 1.8s ease-in infinite 1.4s; }
+
+.setup-gem-card span {
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: #e2e8f0;
+}
+
+/* Graella de personatges a baix */
+.setup-chars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+}
+
+.setup-char-card {
+    background: #1f232d;
+    border: 2px solid #2a2f3d;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.setup-char-card:hover {
+    border-color: #38bdf8;
+}
+
+.setup-char-card.selected {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+}
+
+.setup-char-avatar {
+    width: clamp(70px, 14vh, 120px);
+    height: clamp(70px, 14vh, 120px);
+    border-radius: 12px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: #0d0e12;
+    border: 2px solid #3d465e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+}
+
+.setup-char-card span {
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: #fff;
+}
+
+/* Selector de nivell de dificultat */
+.setup-level-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.setup-level-card {
+    background: #1f232d;
+    border: 2px solid #2a2f3d;
+    border-radius: 12px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.setup-level-card b {
+    font-size: 1rem;
+    color: #ffffff;
+}
+
+.setup-level-card span {
+    font-size: 0.78rem;
+    color: #94a3b8;
+}
+
+.setup-level-card:hover {
+    border-color: #c084fc;
+}
+
+.setup-level-card.selected {
+    border-color: #c084fc;
+    background: rgba(192, 132, 252, 0.14);
+    box-shadow: 0 0 14px rgba(192, 132, 252, 0.4);
+}
+
+.level-pill {
+    background: #1f232d;
+    border: 1px solid #c084fc;
+    color: #c084fc;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.84rem;
+}
+
+/* Barra superior de navegació */
+.top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 8px;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.view-title {
+    font-size: clamp(1rem, 2vh, 1.25rem);
+    font-weight: bold;
+    color: #00ff66;
+    margin: 0;
+}
+
+.btn-tool {
+    background: #1f232d;
+    color: #00ff66;
+    border: 1px solid #00ff66;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-tool:hover {
+    background: #00ff66;
+    color: #111;
+}
+
+.btn-tool.blue {
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+.btn-tool.blue:hover {
+    background: #38bdf8;
+    color: #0d0e12;
+}
+
+.btn-tool.purple {
+    border-color: #c084fc;
+    color: #c084fc;
+}
+
+.btn-tool.purple:hover {
+    background: #c084fc;
+    color: #0d0e12;
+}
+
+.btn-back {
+    border-color: #a0a5b5;
+    color: #e2e8f0;
+}
+
+.btn-back:hover {
+    background: #e2e8f0;
+    color: #0d0e12;
+}
+
+/* Pestanyes Principals de Configuració */
+.config-main-tabs {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.config-main-tab-btn {
+    flex: 1;
+    background: #161922;
+    border: 1px solid #2a2f3d;
+    color: #a0a5b5;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.config-main-tab-btn:hover {
+    border-color: #38bdf8;
+    color: white;
+}
+
+.config-main-tab-btn.active {
+    background: #38bdf8;
+    color: #0d0e12;
+    border-color: #38bdf8;
+}
+
+/* Panells de contingut de Configuració */
+.config-panel-content {
+    display: none;
+    width: 100%;
+    background: #161922;
+    border: 1px solid #38bdf8;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.config-panel-content.active {
+    display: flex;
+}
+
+.count-selector-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #2a2f3d;
+}
+
+.count-selector-bar label {
+    font-weight: bold;
+    color: #38bdf8;
+    font-size: 0.9rem;
+}
+.count-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.input-number {
+    width: 70px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid #38bdf8;
+    background: #0d0e12;
+    color: white;
+    font-size: 0.95rem;
+    font-weight: bold;
+    text-align: center;
+}
+
+.tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: 4px;
+}
+
+.tab-btn {
+    background: #1f232d;
+    color: #a0a5b5;
+    border: 1px solid #2a2f3d;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.8rem;
+    transition: all 0.15s ease;
+}
+
+.tab-btn:hover {
+    border-color: #38bdf8;
+    color: white;
+}
+
+.tab-btn.active {
+    background: #38bdf8;
+    color: #0d0e12;
+    border-color: #38bdf8;
+}
+
+.tab-btn.has-audio::after {
+    content: " •";
+    color: #00ff66;
+    font-weight: bold;
+}
+
+.tab-btn.active.has-audio::after {
+    color: #0d0e12;
+}
+
+.tab-editor-panel {
+    background: #1c202b;
+    border: 1px solid #2d3344;
+    border-radius: 12px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: center;
+}
+
+@media (max-width: 720px) {
+    .tab-editor-panel {
+        grid-template-columns: 1fr;
+    }
+}
+
+.editor-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.editor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.badge-pad-num {
+    background: #38bdf8;
+    color: #0d0e12;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+}
+
+.field-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.field-row label {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.field-input-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.text-input {
+    flex: 1;
+    background: #0d0e12;
+    border: 1px solid #3d465e;
+    color: white;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.text-input:focus {
+    border-color: #38bdf8;
+}
+
+.editor-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: #13161e;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #2a2f3d;
+    min-width: 140px;
+}
+
+.preview-box {
+    width: 100px;
+    height: 100px;
+    border-radius: 12px;
+    border: 2px solid #00ff66;
+    background-color: #1a221f;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 6px;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+.preview-box span {
+    position: relative;
+    z-index: 2;
+    background: #000000;
+    color: #ffffff;
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+.char-editor-card {
+    flex: 1;
+    min-width: 260px;
+    background: #1c202b;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #2d3344;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.char-preview-box {
+    width: 90px;
+    height: 90px;
+    border-radius: 12px;
+    border: 2px solid #38bdf8;
+    background-color: #0d0e12;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+/* Panell del Joc */
+.game-panel {
+    background: #161922;
+    border: 1px solid #ffcc00;
+    border-radius: 14px;
+    padding: 10px 18px;
+    margin-bottom: 10px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.15);
+    flex-shrink: 0;
+}
+
+.game-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.game-status {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #fff;
+}
+
+.game-score {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: bold;
+    font-size: 0.88rem;
+    color: #ffcc00;
+}
+
+.target-gem-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #1f232d;
+    border: 1px solid #ffcc00;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.84rem;
+}
+
+.game-controls {
+    display: flex;
+    gap: 8px;
+}
+
+/* Pista d'aventura i progrés del personatge */
+.adventure-track-container {
+    position: relative;
+    width: 100%;
+    height: 38px;
+    background: #0d0e12;
+    border: 1px solid #2a2f3d;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    margin: 2px 0;
+}
+
+.adventure-track-line {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    height: 4px;
+    background: #222938;
+    border-radius: 2px;
+    z-index: 1;
+}
+
+.adventure-track-steps {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.adventure-step-dot {
+    width: 10px;
+    height: 10px;
+    background: #2a2f3d;
+    border-radius: 50%;
+    border: 2px solid #161922;
+    transition: all 0.3s ease;
+}
+
+.adventure-step-dot.reached {
+    background: #ffcc00;
+    box-shadow: 0 0 8px rgba(255, 204, 0, 0.6);
+}
+
+.adventure-player-token {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #1f232d;
+    border: 2px solid #ffcc00;
+    box-shadow: 0 0 12px rgba(255, 204, 0, 0.5);
+    z-index: 5;
+    transition: left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Panell de Pedres Precioses i Personatge Actiu */
+.gems-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #11131a;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid #2a2f3d;
+    flex-wrap: wrap;
+}
+
+.active-player-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #38bdf8;
+}
+
+.active-player-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border: 1px solid #38bdf8;
+    background-color: #0d0e12;
+}
+
+.gems-list {
+    display: flex;
+    gap: 10px;
+}
+
+.gem-badge {
+    background: #1f232d;
+    border: 1px solid #3d465e;
+    color: #555;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.38;
+    filter: grayscale(80%);
+    transition: all 0.35s ease;
+}
+
+.gem-badge.unlocked {
+    opacity: 1;
+    filter: grayscale(0%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 12px rgba(255, 204, 0, 0.35);
+}
+
+/* Pantalla modal d'aconseguir 1 pedra */
+.stone-won-modal {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+    padding: 20px;
+}
+
+.stone-won-modal.open {
+    display: flex;
+}
+
+.stone-won-box {
+    background: #161922;
+    border: 2px solid #ffcc00;
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: 0 0 35px rgba(255, 204, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+}
+
+.celebration-showcase {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin: 12px 0;
+}
+
+.celebration-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 3px solid #38bdf8;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: #0d0e12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+}
+
+.celebration-stone-big {
+    width: 90px;
+    height: 90px;
+    border-radius: 20px;
+    background: radial-gradient(circle, rgba(255,204,0,0.2) 0%, rgba(22,25,34,0) 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Modal de Victòria Final per les 4 pedres */
+.victory-modal {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+    padding: 20px;
+}
+
+.victory-modal.open {
+    display: flex;
+}
+
+.victory-box {
+    background: #161922;
+    border: 2px solid #ffcc00;
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 0 40px rgba(255, 204, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+}
+
+.victory-stones-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin: 10px 0;
+}
+
+.victory-stone-item {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 204, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Contenidor de l'escriptori */
+.launchpad-container {
+    background: #161922;
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid #2a2f3d;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+body.mode-config .launchpad-container {
+    flex: none;
+    height: auto;
+    min-height: 260px;
+    overflow: visible;
+}
+
+.launchpad{
+    display: grid;
+    width: 100%;
+    height: 100%;
+    gap: 12px;
+    justify-content: center;
+    align-content: center;
+}
+
+body.mode-config .launchpad {
+    height: auto;
+}
+
+.pad-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.mode-config .pad-wrapper {
+    aspect-ratio: 1 / 1;
+    max-height: 160px;
+}
+
+.pad{
+    width: 100%;
+    height: 100%;
+    background-color: #1a221f;
+    background-size: contain !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    border: 3px solid #00ff66;
+    border-radius: 14px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: center;
+    padding: 6px;
+
+    filter: none !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    transition: transform 0.15s ease, border-color 0.2s ease, filter 0.2s ease;
+    overflow: hidden;
+    position: relative;
+}
+
+.pad-number-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: #000000;
+    border: 1px solid #333333;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 6px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.pad-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    pointer-events: none;
+}
+
+.pad-name {
+    display: inline-block;
+    font-size: clamp(0.75rem, 1.8vh, 1.05rem);
+    font-weight: 700;
+    line-height: 1.2;
+    word-break: break-word;
+    background: #000000;
+    color: #ffffff;
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+
+.pad:hover{
+    transform: scale(1.02);
+    border-color: #38bdf8;
+}
+
+.pad.dragover{
+    border: 3px solid #ffffff;
+}
+
+.pad.playing {
+    border: 4px solid #ffcc00 !important;
+}
+
+.pad.correct-guess {
+    border: 4px solid #00ff66 !important;
+    animation: celebrate-bounce 0.5s ease;
+}
+
+/* --- So encertat: il·luminat i ressaltat; la resta s'atenuen --- */
+.pad.found-highlight {
+    border: 4px solid #00ff66 !important;
+    box-shadow: 0 0 0 3px rgba(0, 255, 102, 0.45),
+                0 0 30px 10px rgba(0, 255, 102, 0.85),
+                inset 0 0 24px rgba(0, 255, 102, 0.5) !important;
+    filter: brightness(1.15) saturate(1.2) !important;
+    transform: scale(1.06);
+    z-index: 5;
+}
+
+.pad.found-highlight:hover {
+    transform: scale(1.06);
+    border-color: #00ff66;
+}
+
+.pad.found-highlight::after {
+    content: "✓";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 900;
+    color: #003d19;
+    background: #00ff66;
+    border-radius: 50%;
+    z-index: 3;
+    pointer-events: none;
+    animation: found-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes found-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 255, 102, 0.8); }
+    50% { box-shadow: 0 0 0 8px rgba(0, 255, 102, 0); }
+}
+
+.pad.wrong-guess {
+    border: 4px solid #ff4757 !important;
+    filter: grayscale(100%) !important;
+    animation: shake 0.35s ease;
+}
+
+.pad.disabled-pad {
+    opacity: 1 !important;
+    cursor: default;
+    border-color: #2a2f3d;
+}
+
+.pad.disabled-pad:hover {
+    transform: none;
+    border-color: #2a2f3d;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+@keyframes celebrate-bounce {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.08); }
+    70% { transform: scale(0.98); }
+    100% { transform: scale(1.03); }
+}
+
+.pad.active{
+    transform: scale(0.97);
+    border-color: #ffffff;
+}
+
+.info{
+    margin-top: 6px;
+    opacity: .85;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #a0a5b5;
+    max-width: 720px;
+    line-height: 1.35;
+    flex-shrink: 0;
+}
+
+#fileInputJSON, #fileInputAudio, #fileInputImage, #fileInputCharImage {
+    display: none;
+}
+</style>
+</head>
+
+<body class="">
+
+<canvas id="confettiCanvas" width="1280" height="604"></canvas>
+
+<!-- Pàgina Modal de Victòria per 1 Pedra -->
+<div class="stone-won-modal" id="stoneWonModal">
+    <div class="stone-won-box">
+        <h2 id="stoneWonTitle" style="margin:0; color:#ffcc00; font-size:1.6rem;">🎉 PEDRA ACONSEGUIDA! 🎉</h2>
+        <p id="stoneWonDesc" style="margin:0; color:#cbd5e1; font-size:0.95rem;">Has superat els 10 encerts amb èxit.</p>
+        <div class="celebration-showcase">
+            <div class="celebration-avatar" id="stoneWonAvatar">👤</div>
+            <div class="celebration-stone-big" id="stoneWonIconBig"></div>
+        </div>
+        <button class="btn-tool blue" id="btnContinueAdventure" style="padding: 12px 24px; font-size: 1rem; justify-content: center; width: 100%;">🗺️ Continuar l'Aventura (Canviar de jugador o pedra)</button>
+    </div>
+</div>
+
+<!-- Pàgina Modal de Victòria Final per les 4 pedres -->
+<div class="victory-modal" id="victoryModal">
+    <div class="victory-box">
+        <h2 id="victoryTitle" style="margin:0; color:#ffcc00; font-size:1.7rem;">🏆 ENHORABONA SUPREMA! 🏆</h2>
+        <div class="celebration-showcase" style="margin:4px 0;">
+            <div class="celebration-avatar" id="victoryAvatar">👤</div>
+        </div>
+        <p id="victoryDesc" style="margin:0; color:#cbd5e1; font-size:0.92rem; line-height:1.4;">Has aconseguit reunir les 4 pedres precioses elementals: <b>Foc, Aigua, Terra i Aire</b>!<br> Has completat la missió amb glòria.</p>
+        <div class="victory-stones-row">
+            <div class="victory-stone-item" id="vicStoneFire"></div>
+            <div class="victory-stone-item" id="vicStoneWater"></div>
+            <div class="victory-stone-item" id="vicStoneEarth"></div>
+            <div class="victory-stone-item" id="vicStoneAir"></div>
+        </div>
+        <button class="btn-tool" id="btnRestartVictory" style="border-color:#ffcc00; color:#ffcc00; padding: 12px 24px; font-size: 1rem; justify-content: center; width: 100%;">🔄 Tornar a l'Inici</button>
+    </div>
+</div>
+
+<header class="app-header">
+    <h1 id="appMainTitle">🎵 AUDICIÓ 🎵</h1>
+    <div class="subtitle">Miquel Castellá</div>
+</header>
+
+<!-- PÀGINA 0: SELECCIÓ D'IDIOMA -->
+<div id="viewLanguage" class="view-section active">
+    <div class="home-menu">
+        <h2 class="lang-title">🌐 Tria l'idioma / Elige el idioma / Choose language</h2>
+        <p class="lang-subtitle">Selecciona la llengua de l'aplicació</p>
+        <button class="btn-lang" onclick="selectLanguage('val')">Valencià</button>
+        <button class="btn-lang" onclick="selectLanguage('es')">Castellano</button>
+        <button class="btn-lang" onclick="selectLanguage('en')">English</button>
+    </div>
+</div>
+
+<!-- PÀGINA 1: INICI -->
+<div id="viewHome" class="view-section">
+    <div class="home-menu">
+        <button class="btn-home" id="navListen">🎧 Sala de proves</button>
+        <button class="btn-home play-game" id="navGame">🎮 Iniciar el joc</button>
+        <button class="btn-home config-btn" id="navConfig">⚙️ Configuració</button>
+        <button class="btn-home lang-switch-btn" id="navChangeLang">🌐 Canviar d'idioma</button>
+    </div>
+</div>
+
+<!-- Modal de Contrasenya per accedir a Configuració -->
+<div class="modal-overlay" id="pinModalOverlay">
+    <div class="modal">
+        <h3 id="pinModalTitle">🔒 Accés Restringit</h3>
+        <p id="pinModalDesc">Introdueix la contrasenya de 4 dígits per accedir al panell de configuració:</p>
+        <input type="password" id="pinInput" class="pin-input" maxlength="4" placeholder="••••">
+        <div class="modal-btns">
+            <button class="modal-btn" id="pinCancelBtn">Cancel·lar</button>
+            <button class="modal-btn confirm" id="pinSubmitBtn">Entrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- PÀGINA 2: WORKSPACE COMPARTIT -->
+<div id="viewWorkspace" class="view-section">
+    <div class="top-nav">
+        <button class="btn-tool btn-back" id="btnBackHome">⬅️ Tornar a l'Inici</button>
+        <h2 class="view-title" id="workspaceTitle" style="color: rgb(56, 189, 248);">⚙️ Configuració</h2>
+    </div>
+
+    <!-- Menú de Pestanyes Principals de Configuració -->
+    <div class="config-main-tabs" id="configMainTabs" style="display: flex;">
+        <button class="config-main-tab-btn active" data-panel="files" id="tabMainFiles">📁 Gestió de Fitxers</button>
+        <button class="config-main-tab-btn" data-panel="buttons" id="tabMainButtons">🎛️ Configuració de Botons</button>
+        <button class="config-main-tab-btn" data-panel="characters" id="tabMainChars">👤 Personatges</button>
+    </div>
+
+    <!-- Pestanya 1: Gestió de Fitxers -->
+    <div class="config-panel-content active" id="panelFiles" style="display: flex;">
+        <div id="panelFilesTitle" style="font-size:0.9rem; color:#cbd5e1; font-weight:600; margin-bottom:2px;">Gestió d'Arxius de Configuració i Exportació</div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn-tool" id="btnSaveFile">💾 Descarregar Config (JSON)</button>
+            <button class="btn-tool" id="btnLoadFile">📂 Carregar Config (JSON)</button>
+            <button class="btn-tool purple" id="btnExportHTML">🌐 Descarregar App HTML (Tot inclòs)</button>
+            <button class="btn-tool" id="btnClearAll" style="border-color:#ff4757; color:#ff4757;">🗑️ Netejar Tot</button>
+        </div>
+    </div>
+
+    <!-- Pestanya 2: Configuració de Botons -->
+    <div class="config-panel-content" id="panelButtons" style="display: none;">
+        <div class="count-selector-bar">
+            <label for="inputPadCount" id="lblPadCount">🔢 Número de botons:</label>
+            <div class="count-controls">
+                <input type="number" id="inputPadCount" class="input-number" min="1" max="32" value="8">
+                <button class="btn-tool blue" id="btnApplyPadCount">Aplicar</button>
+            </div>
+        </div>
+
+        <div class="tabs-bar" id="tabsBar"></div>
+
+        <div class="tab-editor-panel">
+            <div class="editor-fields">
+                <div class="editor-header">
+                    <span class="badge-pad-num" id="editorPadBadge">Botó #1</span>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <span id="lblColor" style="font-size:0.8rem; color:#a0a5b5;">Color:</span>
+                        <input type="color" id="tabBgColor" value="#1a221f" style="cursor:pointer; border:none; background:transparent; width:26px; height:26px;">
+                        <button class="btn-tool" id="tabBtnClearPad" style="padding:3px 8px; font-size:0.78rem; border-color:#ff4757; color:#ff4757;">🗑️ Netejar</button>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <label for="tabInstName" id="lblInstName">📝 Nom de l'instrument:</label>
+                    <input type="text" id="tabInstName" class="text-input" placeholder="Ex: Trompeta, Violí...">
+                </div>
+
+                <div class="field-row">
+                    <label for="tabImgUrl" id="lblImgUrl">🖼️ URL de la imatge:</label>
+                    <div class="field-input-group">
+                        <input type="url" id="tabImgUrl" class="text-input" placeholder="https://...">
+                        <button class="btn-tool blue" id="tabBtnUploadImg" style="padding:6px 10px;">📁 Arxiu</button>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <label for="tabAudioUrl" id="lblAudioUrl">🎵 URL del so:</label>
+                    <div class="field-input-group">
+                        <input type="url" id="tabAudioUrl" class="text-input" placeholder="https://...">
+                        <button class="btn-tool blue" id="tabBtnUploadAudio" style="padding:6px 10px;">📁 Arxiu</button>
+                        <button class="btn-tool" id="tabBtnTestAudio" style="padding:6px 10px;">▶️ Provar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="editor-preview">
+                <span id="lblPreview" style="font-size:0.75rem; color:#94a3b8; font-weight:bold;">Vista prèvia</span>
+                <div class="preview-box" id="editorPreviewBox" style="background-color: rgb(26, 34, 31); background-image: url(&quot;https://static.wixstatic.com/media/a6e1f9_8d8d39df878944ae9abcbd102c57b0a7~mv2.png/v1/fill/w_174,h_232,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_8d8d39df878944ae9abcbd102c57b0a7~mv2.png&quot;);">
+                    <span id="editorPreviewName">Ànec</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pestanya 3: Configuració de Personatges -->
+    <div class="config-panel-content" id="panelCharacters" style="display: none;">
+        <div id="panelCharsTitle" style="font-size:0.9rem; color:#38bdf8; font-weight:600; margin-bottom:2px;">👤 Personalització de Personatges</div>
+        <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+            <div class="char-editor-card">
+                <div class="char-preview-box" id="char1PreviewBox" style="background-image: url(&quot;https://static.wixstatic.com/media/a6e1f9_cde5d7c13140429e8d3bb9a6f0d65f43~mv2.png/v1/fill/w_164,h_244,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_cde5d7c13140429e8d3bb9a6f0d65f43~mv2.png&quot;);"></div>
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 180px;">
+                    <span class="badge-pad-num" id="badgeChar1" style="align-self: flex-start;">Personatge 1</span>
+                    <div class="field-row">
+                        <label for="char1Name" id="lblChar1Name">Nom:</label>
+                        <input type="text" id="char1Name" class="text-input" placeholder="Ex: Aria">
+                    </div>
+                    <div class="field-row">
+                        <label for="char1Img" id="lblChar1Img">URL Imatge:</label>
+                        <div class="field-input-group">
+                            <input type="url" id="char1Img" class="text-input" placeholder="https://...">
+                            <button class="btn-tool blue" id="char1UploadBtn" style="padding:6px 10px;">📁</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="char-editor-card">
+                <div class="char-preview-box" id="char2PreviewBox" style="background-image: url(&quot;https://static.wixstatic.com/media/a6e1f9_33c8f3bc1f6e4cb9b6d5924a07305982~mv2.png/v1/fill/w_188,h_284,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_33c8f3bc1f6e4cb9b6d5924a07305982~mv2.png&quot;);"></div>
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 180px;">
+                    <span class="badge-pad-num" id="badgeChar2" style="align-self: flex-start;">Personatge 2</span>
+                    <div class="field-row">
+                        <label for="char2Name" id="lblChar2Name">Nom:</label>
+                        <input type="text" id="char2Name" class="text-input" placeholder="Ex: Melodia">
+                    </div>
+                    <div class="field-row">
+                        <label for="char2Img" id="lblChar2Img">URL Imatge:</label>
+                        <div class="field-input-group">
+                            <input type="url" id="char2Img" class="text-input" placeholder="https://...">
+                            <button class="btn-tool blue" id="char2UploadBtn" style="padding:6px 10px;">📁</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de Selecció prèvia al Joc -->
+    <div id="gameSetupScreen" class="game-setup-screen" style="display: none;">
+        <h2 id="setupScreenTitle">🎮 Preparatius de l'Aventura Musical</h2>
+        
+        <div>
+            <div class="setup-section-title" id="setupStep1Title">1. Seleccioneu la pedra elemental que voleu aconseguir:</div>
+            <div class="setup-gems-grid" id="setupGemsGrid">
+                <div class="setup-gem-card selected" data-gem="fire" onclick="selectSetupGem('fire')">
+                    <div id="setupIconFire"></div>
+                    <span>Foc</span>
+                </div>
+                <div class="setup-gem-card" data-gem="water" onclick="selectSetupGem('water')">
+                    <div id="setupIconWater"></div>
+                    <span>Aigua</span>
+                </div>
+                <div class="setup-gem-card" data-gem="earth" onclick="selectSetupGem('earth')">
+                    <div id="setupIconEarth"></div>
+                    <span>Terra</span>
+                </div>
+                <div class="setup-gem-card" data-gem="air" onclick="selectSetupGem('air')">
+                    <div id="setupIconAir"></div>
+                    <span>Aire</span>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="setup-section-title" id="setupLevelTitle">2. Trieu el nivell de dificultat:</div>
+            <div class="setup-level-grid" id="setupLevelGrid">
+                <div class="setup-level-card selected" data-level="1" onclick="selectSetupLevel(1)">
+                    <b id="levelName1">Nivell 1</b>
+                    <span id="levelDesc1">Sona 1 animal</span>
+                </div>
+                <div class="setup-level-card" data-level="2" onclick="selectSetupLevel(2)">
+                    <b id="levelName2">Nivell 2</b>
+                    <span id="levelDesc2">Sonen 2 animals alhora</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
+            <div class="setup-section-title" id="setupStep2Title">3. Trieu el vostre personatge:</div>
+            <div class="setup-chars-grid" id="setupCharGrid"></div>
+        </div>
+
+        <button class="btn-tool blue" id="btnStartActualGame" style="justify-content: center; padding: 12px; font-size: 1.05rem;">🚀 Continuar</button>
+    </div>
+
+    <!-- Panell del Joc -->
+    <div class="game-panel" id="gamePanel" style="display: none;">
+        <div class="game-top-bar">
+            <div class="game-status" id="gameMessage" style="color: rgb(0, 255, 102);"></div>
+            <div class="game-score">
+                <span class="level-pill" id="currentLevelLabel">Nivell 1</span>
+                <div class="target-gem-pill">
+                    <span id="currentTargetGemIcon" style="display:inline-flex; align-items:center;"></span>
+                    <span><span id="lblTargetObj">Objectiu</span> <b id="currentTargetGemName">Foc</b>: <b id="stoneProgressHits">0</b> / 10</span>
+                </div>
+                <span><span id="lblTotalHits">Total encerts:</span> <b id="scoreHits">0</b></span>
+            </div>
+            <div class="game-controls">
+                <button class="btn-tool" id="btnRepeatSound" style="border-color:#ffcc00; color:#ffcc00;">🔊 Tornar a escoltar</button>
+                <button class="btn-tool" id="btnNextRound">⏭️ Següent</button>
+            </div>
+        </div>
+        <!-- Pista d'aventura amb el personatge avançant -->
+        <div class="adventure-track-container" id="adventureTrackContainer">
+            <div class="adventure-track-line"></div>
+            <div class="adventure-track-steps" id="adventureTrackSteps"></div>
+            <div class="adventure-player-token" id="adventurePlayerToken" title="El teu personatge">
+                <div id="adventureTokenAvatar" style="width: 100%; height: 100%; background-size: contain; background-repeat: no-repeat; background-position: center center; display: flex; align-items: center; justify-content: center;"></div>
+            </div>
+        </div>
+        <!-- Barra de Pedres Precioses i Personatge -->
+        <div class="gems-container">
+            <div class="active-player-info" id="activePlayerDisplay">
+                <div class="active-player-avatar" id="activePlayerAvatar"></div>
+                <span id="activePlayerName"></span>
+            </div>
+            <div class="gems-list" id="gemsListContainer"></div>
+        </div>
+    </div>
+
+    <!-- Graella adaptativa d'instruments -->
+    <div class="launchpad-container" id="launchpadContainer" style="display: none;">
+        <div id="launchpad" class="launchpad"></div>
+    </div>
+
+    <div class="info" id="workspaceInfo">Gestiona els arxius, botons o personatges.</div>
+</div>
+
+<input type="file" id="fileInputJSON" accept=".json">
+<input type="file" id="fileInputAudio" accept="audio/*">
+<input type="file" id="fileInputImage" accept="image/*">
+<input type="file" id="fileInputCharImage" accept="image/*">
+
+<script id="embedded-config-data" type="application/json">{"activePadCount":20,"padData":[{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Anec.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_8d8d39df878944ae9abcbd102c57b0a7~mv2.png/v1/fill/w_174,h_232,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_8d8d39df878944ae9abcbd102c57b0a7~mv2.png","name":"Ànec","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Avispa.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_59dd142cb9b846d59f7255fee3942904~mv2.png/v1/fill/w_156,h_200,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_59dd142cb9b846d59f7255fee3942904~mv2.png","name":"Avispa","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Burro.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_b43c58e7655d4a78b30f828cfcfd54f3~mv2.png/v1/fill/w_218,h_230,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_b43c58e7655d4a78b30f828cfcfd54f3~mv2.png","name":"Ase","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Cavall.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_573256d3f52d40b4bc00c584115cbc43~mv2.png/v1/fill/w_242,h_192,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_573256d3f52d40b4bc00c584115cbc43~mv2.png","name":"Cavall","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Elefant.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_9c6c0585a87e4e1180bb4b962e3a10ee~mv2.png/v1/fill/w_162,h_160,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_9c6c0585a87e4e1180bb4b962e3a10ee~mv2.png","name":"Elefant","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Gall.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_00a3919058ba4bbca1ca68605b8970e3~mv2.png/v1/fill/w_178,h_198,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_00a3919058ba4bbca1ca68605b8970e3~mv2.png","name":"Gall","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Gallina.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_5d8e6f80613a4e7fae8a81d37b647546~mv2.png/v1/fill/w_154,h_174,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_5d8e6f80613a4e7fae8a81d37b647546~mv2.png","name":"Gallina","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Gos.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_366e40b6880545efbc2eb19669ae1023~mv2.png/v1/fill/w_194,h_198,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_366e40b6880545efbc2eb19669ae1023~mv2.png","name":"Gos","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Granota.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_0b68e71161704dfcaeaf122344f00d98~mv2.png/v1/fill/w_178,h_198,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_0b68e71161704dfcaeaf122344f00d98~mv2.png","name":"Granota","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Llop.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_36a4e150fece4038a14add5176aa7079~mv2.png/v1/crop/x_73,y_0,w_455,h_576/fill/w_150,h_192,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_36a4e150fece4038a14add5176aa7079~mv2.png","name":"Llop","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Mono.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_da348dcb39124bcfa583a52e5c795ca4~mv2.png/v1/fill/w_154,h_198,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_da348dcb39124bcfa583a52e5c795ca4~mv2.png","name":"Mico","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Mosca.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_ba706431c5f54a41bb51bfcf7996b34f~mv2.png/v1/fill/w_186,h_180,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_ba706431c5f54a41bb51bfcf7996b34f~mv2.png","name":"Mosca","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Mussol.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_16a4ea54a1a3490e98f1f8cd1a0f188b~mv2.png/v1/fill/w_162,h_198,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_16a4ea54a1a3490e98f1f8cd1a0f188b~mv2.png","name":"Mussol","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Paloma.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_258a0026b9424c8db3732ed26912d699~mv2.png/v1/fill/w_154,h_172,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_258a0026b9424c8db3732ed26912d699~mv2.png","name":"Colom","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Pardalet.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_36d8fbf0cea049508f32e70483f6eb61~mv2.png/v1/fill/w_174,h_152,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_36d8fbf0cea049508f32e70483f6eb61~mv2.png","name":"Ocell","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Porc.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_8c6b11d78dc84828a47b1b7306eb2806~mv2.png/v1/fill/w_276,h_244,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_8c6b11d78dc84828a47b1b7306eb2806~mv2.png","name":"Porc","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Serp.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_1f59fdfbd45c4096b3e0cc3ad25f7d20~mv2.png/v1/fill/w_202,h_168,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_1f59fdfbd45c4096b3e0cc3ad25f7d20~mv2.png","name":"Serp","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Tigre.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_f0776981480b48ed97b82ac3125537ea~mv2.png/v1/fill/w_146,h_158,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_f0776981480b48ed97b82ac3125537ea~mv2.png","name":"Tigre","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Vaca.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_7c2ddfb4c8834940b36d1c9a3274568d~mv2.png/v1/fill/w_172,h_196,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_7c2ddfb4c8834940b36d1c9a3274568d~mv2.png","name":"Vaca","bgColor":"#1a221f"},{"audioSrc":"https://file.garden/avDAN2VFP-A3veBw/Animals/Titot.mp3","imgSrc":"https://static.wixstatic.com/media/a6e1f9_cc8dcf814f904791857d7f363198da30~mv2.png/v1/fill/w_186,h_190,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_cc8dcf814f904791857d7f363198da30~mv2.png","name":"Titot","bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"},{"audioSrc":null,"imgSrc":null,"name":null,"bgColor":"#1a221f"}],"characterData":[{"name":"Bella","imgSrc":"https://static.wixstatic.com/media/a6e1f9_cde5d7c13140429e8d3bb9a6f0d65f43~mv2.png/v1/fill/w_164,h_244,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_cde5d7c13140429e8d3bb9a6f0d65f43~mv2.png"},{"name":"Bèstia","imgSrc":"https://static.wixstatic.com/media/a6e1f9_33c8f3bc1f6e4cb9b6d5924a07305982~mv2.png/v1/fill/w_188,h_284,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_33c8f3bc1f6e4cb9b6d5924a07305982~mv2.png"}]}</script>
+
+<script>
+const MAX_PADS = 32;
+const DEFAULT_BG_COLOR = "#1a221f";
+const CORRECT_PIN = "1357";
+const AUTO_NEXT_DELAY_MS = 1600;
+
+/* --- TRADUCCIONS (VALENCIÀ / CASTELLANO / ENGLISH) --- */
+let currentLang = 'val';
+
+const TRANSLATIONS = {
+    val: {
+        appTitle: "🎵 AUDICIÓ 🎵",
+        navListen: "🎧 Sala de proves",
+        navGame: "🎮 Iniciar el joc",
+        navConfig: "⚙️ Configuració",
+        navChangeLang: "🌐 Canviar d'idioma",
+        pinTitle: "🔒 Accés Restringit",
+        pinDesc: "Introdueix la contrasenya de 4 dígits per accedir al panell de configuració:",
+        pinCancel: "Cancel·lar",
+        pinSubmit: "Entrar",
+        pinWrong: "Contrasenya incorrecta.",
+        backHome: "⬅️ Tornar a l'Inici",
+        titleListen: "🎧 Sala de proves",
+        infoListen: "Fes clic en un instrument per a reproduir o aturar el seu so.",
+        titleConfig: "⚙️ Configuració",
+        infoConfig: "Gestiona els arxius, botons o personatges.",
+        titleSetup: "🎮 Preparatius de l'Aventura Musical",
+        infoSetup: "Trieu la pedra a aconseguir i el personatge per continuar.",
+        titleGame: "🎮 Joc d'Audició",
+        infoGame: "Escolta el so i fes clic sobre l'instrument corresponent per avançar.",
+        tabFiles: "📁 Gestió de Fitxers",
+        tabButtons: "🎛️ Configuració de Botons",
+        tabChars: "👤 Personatges",
+        panelFilesTitle: "Gestió d'Arxius de Configuració i Exportació",
+        btnSaveFile: "💾 Descarregar Config (JSON)",
+        btnLoadFile: "📂 Carregar Config (JSON)",
+        btnExportHTML: "🌐 Descarregar App HTML (Tot inclòs)",
+        btnClearAll: "🗑️ Netejar Tot",
+        lblPadCount: "🔢 Número de botons:",
+        btnApply: "Aplicar",
+        padPrefix: "Botó",
+        lblColor: "Color:",
+        btnClearPad: "🗑️ Netejar",
+        lblInstName: "📝 Nom de l'instrument:",
+        placeholderInst: "Ex: Trompeta, Violí...",
+        lblImgUrl: "🖼️ URL de la imatge:",
+        btnFile: "📁 Arxiu",
+        lblAudioUrl: "🎵 URL del so:",
+        btnTestAudio: "▶️ Provar",
+        lblPreview: "Vista prèvia",
+        localImg: "[Imatge local]",
+        localAudio: "[Àudio local]",
+        panelCharsTitle: "👤 Personalització de Personatges",
+        charPrefix: "Personatge",
+        defaultCharPrefix: "Músic",
+        lblName: "Nom:",
+        lblCharImg: "URL Imatge:",
+        setupScreenTitle: "🎮 Preparatius de l'Aventura Musical",
+        setupStep1: "1. Seleccioneu la pedra elemental que voleu aconseguir:",
+        setupStepLevel: "2. Trieu el nivell de dificultat:",
+        setupStep2: "3. Trieu el vostre personatge:",
+        levelName1: "Nivell 1",
+        levelDesc1: "Sona 1 animal",
+        levelName2: "Nivell 2",
+        levelDesc2: "Sonen 2 animals alhora",
+        lblLevel: "Nivell",
+        andWord: "i",
+        gameWhichInst2: "🎵 Quins dos animals estan sonant? Fes clic als dos!",
+        gameNeed3Pads: "⚠️ Per al nivell 2 cal configurar almenys <b>3 botons amb àudio</b> a Configuració.",
+        gameCorrectPartial: "✅ Correcte! És <b>{inst}</b>. Encara en falta un!",
+        gameCorrect2: "✅ Correcte! Són <b>{inst}</b>.",
+        gemObtained: "✓ Aconseguida",
+        btnContinueWith: "🚀 Continuar amb",
+        stones: { fire: "Foc", water: "Aigua", earth: "Terra", air: "Aire" },
+        gameInitialMsg: "Prem \"Tornar a escoltar\" i endevina quin instrument sona!",
+        gameNeed2Pads: "⚠️ Cal configurar almenys <b>2 botons amb àudio</b> a Configuració.",
+        gameWhichInst: "🎵 Quin instrument està sonant?",
+        gameCorrect: "✅ Correcte! És <b>{inst}</b>.",
+        gameWrong: "❌ Incorrecte, torna-ho a intentar!",
+        lblTargetObj: "Objectiu",
+        lblTotalHits: "Total encerts:",
+        btnRepeatSound: "🔊 Tornar a escoltar",
+        btnNextRound: "⏭️ Següent",
+        tokenTooltip: "El teu personatge",
+        stoneWonTitle: "🎉 PEDRA DE {STONE} ACONSEGUIDA! 🎉",
+        stoneWonDesc: "{char} ha aconseguit amb èxit la pedra elemental de <b>{stone}</b>.",
+        btnContinueAdventure: "🗺️ Continuar l'Aventura (Canviar de jugador o pedra)",
+        victoryTitle: "🏆 ENHORABONA SUPREMA! 🏆",
+        victoryDesc: "Has aconseguit reunir les 4 pedres precioses elementals: <b>Foc, Aigua, Terra i Aire</b>!<br> Has completat la missió amb glòria.",
+        btnRestartVictory: "🔄 Tornar a l'Inici",
+        alertInvalidFile: "Selecciona un arxiu d'àudio o imatge vàlid.",
+        alertConfigLoaded: "Configuració carregada correctament.",
+        alertInvalidJson: "L'arxiu no és vàlid.",
+        alertErrorJson: "Error en llegir l'arxiu JSON.",
+        confirmClearAll: "Estàs segur que vols esborrar tots els instruments i configuracions?"
+    },
+    es: {
+        appTitle: "🎵 AUDICIÓN 🎵",
+        navListen: "🎧 Sala de pruebas",
+        navGame: "🎮 Iniciar el juego",
+        navConfig: "⚙️ Configuración",
+        navChangeLang: "🌐 Cambiar de idioma",
+        pinTitle: "🔒 Acceso Restringido",
+        pinDesc: "Introduce la contraseña de 4 dígitos para acceder al panel de configuración:",
+        pinCancel: "Cancelar",
+        pinSubmit: "Entrar",
+        pinWrong: "Contraseña incorrecta.",
+        backHome: "⬅️ Volver al Inicio",
+        titleListen: "🎧 Sala de pruebas",
+        infoListen: "Haz clic en un instrumento para reproducir o detener su sonido.",
+        titleConfig: "⚙️ Configuración",
+        infoConfig: "Gestiona los archivos, botones o personajes.",
+        titleSetup: "🎮 Preparativos de la Aventura Musical",
+        infoSetup: "Seleccionad la piedra a conseguir y el personaje para continuar.",
+        titleGame: "🎮 Juego de Audición",
+        infoGame: "Escucha el sonido y haz clic sobre el instrumento correspondiente para avanzar.",
+        tabFiles: "📁 Gestión de Archivos",
+        tabButtons: "🎛️ Configuración de Botones",
+        tabChars: "👤 Personajes",
+        panelFilesTitle: "Gestión de Archivos de Configuración y Exportación",
+        btnSaveFile: "💾 Descargar Config (JSON)",
+        btnLoadFile: "📂 Cargar Config (JSON)",
+        btnExportHTML: "🌐 Descargar App HTML (Todo incluido)",
+        btnClearAll: "🗑️ Limpiar Todo",
+        lblPadCount: "🔢 Número de botones:",
+        btnApply: "Aplicar",
+        padPrefix: "Botón",
+        lblColor: "Color:",
+        btnClearPad: "🗑️ Limpiar",
+        lblInstName: "📝 Nombre del instrumento:",
+        placeholderInst: "Ej: Trompeta, Violín...",
+        lblImgUrl: "🖼️ URL de la imagen:",
+        btnFile: "📁 Archivo",
+        lblAudioUrl: "🎵 URL del sonido:",
+        btnTestAudio: "▶️ Probar",
+        lblPreview: "Vista previa",
+        localImg: "[Imagen local]",
+        localAudio: "[Audio local]",
+        panelCharsTitle: "👤 Personalización de Personajes",
+        charPrefix: "Personaje",
+        defaultCharPrefix: "Músico",
+        lblName: "Nombre:",
+        lblCharImg: "URL Imagen:",
+        setupScreenTitle: "🎮 Preparativos de la Aventura Musical",
+        setupStep1: "1. Seleccionad la piedra elemental que queréis conseguir:",
+        setupStepLevel: "2. Elegid el nivel de dificultad:",
+        setupStep2: "3. Elegid vuestro personaje:",
+        levelName1: "Nivel 1",
+        levelDesc1: "Suena 1 animal",
+        levelName2: "Nivel 2",
+        levelDesc2: "Suenan 2 animales a la vez",
+        lblLevel: "Nivel",
+        andWord: "y",
+        gameWhichInst2: "🎵 ¿Qué dos animales están sonando? ¡Haz clic en los dos!",
+        gameNeed3Pads: "⚠️ Para el nivel 2 es necesario configurar al menos <b>3 botones con audio</b> en Configuración.",
+        gameCorrectPartial: "✅ ¡Correcto! Es <b>{inst}</b>. ¡Aún falta uno!",
+        gameCorrect2: "✅ ¡Correcto! Son <b>{inst}</b>.",
+        gemObtained: "✓ Conseguida",
+        btnContinueWith: "🚀 Continuar con",
+        stones: { fire: "Fuego", water: "Agua", earth: "Tierra", air: "Aire" },
+        gameInitialMsg: "Pulsa \"Volver a escuchar\" y adivina qué instrumento suena!",
+        gameNeed2Pads: "⚠️ Es necesario configurar al menos <b>2 botones con audio</b> en Configuración.",
+        gameWhichInst: "🎵 ¿Qué instrumento está sonando?",
+        gameCorrect: "✅ ¡Correcto! Es <b>{inst}</b>.",
+        gameWrong: "❌ ¡Incorrecto, inténtalo de nuevo!",
+        lblTargetObj: "Objetivo",
+        lblTotalHits: "Total aciertos:",
+        btnRepeatSound: "🔊 Volver a escuchar",
+        btnNextRound: "⏭️ Siguiente",
+        tokenTooltip: "Tu personaje",
+        stoneWonTitle: "🎉 ¡PIEDRA DE {STONE} CONSEGUIDA! 🎉",
+        stoneWonDesc: "{char} ha conseguido con éxito la piedra elemental de <b>{stone}</b>.",
+        btnContinueAdventure: "🗺️ Continuar la Aventura (Cambiar de jugador o piedra)",
+        victoryTitle: "🏆 ¡ENHORABUENA SUPREMA! 🏆",
+        victoryDesc: "¡Has logrado reunir las 4 piedras preciosas elementales: <b>Fuego, Agua, Tierra y Aire</b>!<br> Has completado la misión con gloria.",
+        btnRestartVictory: "🔄 Volver al Inicio",
+        alertInvalidFile: "Selecciona un archivo de audio o imagen válido.",
+        alertConfigLoaded: "Configuración cargada correctamente.",
+        alertInvalidJson: "El archivo no es válido.",
+        alertErrorJson: "Error al leer el archivo JSON.",
+        confirmClearAll: "¿Estás seguro de que quieres borrar todos los instrumentos y configuraciones?"
+    },
+    en: {
+        appTitle: "🎵 AUDITION 🎵",
+        navListen: "🎧 Testing room",
+        navGame: "🎮 Start the game",
+        navConfig: "⚙️ Settings",
+        navChangeLang: "🌐 Change language",
+        pinTitle: "🔒 Restricted Access",
+        pinDesc: "Enter the 4-digit password to access the settings panel:",
+        pinCancel: "Cancel",
+        pinSubmit: "Enter",
+        pinWrong: "Incorrect password.",
+        backHome: "⬅️ Back to Home",
+        titleListen: "🎧 Testing room",
+        infoListen: "Click on an instrument to play or stop its sound.",
+        titleConfig: "⚙️ Settings",
+        infoConfig: "Manage files, buttons, or characters.",
+        titleSetup: "🎮 Musical Adventure Setup",
+        infoSetup: "Choose the elemental stone to obtain and your character to continue.",
+        titleGame: "🎮 Ear Training Game",
+        infoGame: "Listen to the sound and click on the matching instrument to move forward.",
+        tabFiles: "📁 File Management",
+        tabButtons: "🎛️ Button Settings",
+        tabChars: "👤 Characters",
+        panelFilesTitle: "Configuration & Export File Management",
+        btnSaveFile: "💾 Download Config (JSON)",
+        btnLoadFile: "📂 Load Config (JSON)",
+        btnExportHTML: "🌐 Download HTML App (All-in-one)",
+        btnClearAll: "🗑️ Clear All",
+        lblPadCount: "🔢 Number of buttons:",
+        btnApply: "Apply",
+        padPrefix: "Button",
+        lblColor: "Color:",
+        btnClearPad: "🗑️ Clear",
+        lblInstName: "📝 Instrument name:",
+        placeholderInst: "Ex: Trumpet, Violin...",
+        lblImgUrl: "🖼️ Image URL:",
+        btnFile: "📁 File",
+        lblAudioUrl: "🎵 Sound URL:",
+        btnTestAudio: "▶️ Test",
+        lblPreview: "Preview",
+        localImg: "[Local image]",
+        localAudio: "[Local audio]",
+        panelCharsTitle: "👤 Character Customization",
+        charPrefix: "Character",
+        defaultCharPrefix: "Musician",
+        lblName: "Name:",
+        lblCharImg: "Image URL:",
+        setupScreenTitle: "🎮 Musical Adventure Setup",
+        setupStep1: "1. Select the elemental stone you want to obtain:",
+        setupStepLevel: "2. Choose the difficulty level:",
+        setupStep2: "3. Choose your character:",
+        levelName1: "Level 1",
+        levelDesc1: "1 animal plays",
+        levelName2: "Level 2",
+        levelDesc2: "2 animals play at once",
+        lblLevel: "Level",
+        andWord: "and",
+        gameWhichInst2: "🎵 Which two animals are playing? Click both!",
+        gameNeed3Pads: "⚠️ Level 2 needs at least <b>3 buttons with audio</b> in Settings.",
+        gameCorrectPartial: "✅ Correct! It is <b>{inst}</b>. One more to go!",
+        gameCorrect2: "✅ Correct! They are <b>{inst}</b>.",
+        gemObtained: "✓ Obtained",
+        btnContinueWith: "🚀 Continue with",
+        stones: { fire: "Fire", water: "Water", earth: "Earth", air: "Air" },
+        gameInitialMsg: "Press \"Listen again\" and guess which instrument is playing!",
+        gameNeed2Pads: "⚠️ Please configure at least <b>2 buttons with audio</b> in Settings.",
+        gameWhichInst: "🎵 Which instrument is playing?",
+        gameCorrect: "✅ Correct! It is <b>{inst}</b>.",
+        gameWrong: "❌ Incorrect, try again!",
+        lblTargetObj: "Target",
+        lblTotalHits: "Total hits:",
+        btnRepeatSound: "🔊 Listen again",
+        btnNextRound: "⏭️ Next",
+        tokenTooltip: "Your character",
+        stoneWonTitle: "🎉 {STONE} STONE OBTAINED! 🎉",
+        stoneWonDesc: "{char} has successfully obtained the elemental stone of <b>{stone}</b>.",
+        btnContinueAdventure: "🗺️ Continue Adventure (Switch player or stone)",
+        victoryTitle: "🏆 SUPREME CONGRATULATIONS! 🏆",
+        victoryDesc: "You have gathered all 4 elemental gemstones: <b>Fire, Water, Earth, and Air</b>!<br> You have completed the quest in glory.",
+        btnRestartVictory: "🔄 Back to Home",
+        alertInvalidFile: "Please select a valid audio or image file.",
+        alertConfigLoaded: "Configuration loaded successfully.",
+        alertInvalidJson: "The file is not valid.",
+        alertErrorJson: "Error reading the JSON file.",
+        confirmClearAll: "Are you sure you want to clear all instruments and settings?"
+    }
+};
+
+function t(key) {
+    return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS['val'][key] || key;
+}
+
+function getStoneName(stoneId) {
+    return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang].stones[stoneId]) || TRANSLATIONS['val'].stones[stoneId];
+}
+
+function selectLanguage(lang) {
+    currentLang = lang;
+    applyTranslations();
+    switchView('home');
+}
+
+function applyTranslations() {
+    document.documentElement.lang = (currentLang === 'val') ? 'ca' : currentLang;
+    document.title = t('appTitle');
+    document.getElementById("appMainTitle").innerText = t('appTitle');
+
+    document.getElementById("navListen").innerText = t('navListen');
+    document.getElementById("navGame").innerText = t('navGame');
+    document.getElementById("navConfig").innerText = t('navConfig');
+    document.getElementById("navChangeLang").innerText = t('navChangeLang');
+
+    document.getElementById("pinModalTitle").innerText = t('pinTitle');
+    document.getElementById("pinModalDesc").innerText = t('pinDesc');
+    document.getElementById("pinCancelBtn").innerText = t('pinCancel');
+    document.getElementById("pinSubmitBtn").innerText = t('pinSubmit');
+
+    document.getElementById("btnBackHome").innerText = t('backHome');
+    document.getElementById("tabMainFiles").innerText = t('tabFiles');
+    document.getElementById("tabMainButtons").innerText = t('tabButtons');
+    document.getElementById("tabMainChars").innerText = t('tabChars');
+
+    document.getElementById("panelFilesTitle").innerText = t('panelFilesTitle');
+    document.getElementById("btnSaveFile").innerText = t('btnSaveFile');
+    document.getElementById("btnLoadFile").innerText = t('btnLoadFile');
+    document.getElementById("btnExportHTML").innerText = t('btnExportHTML');
+    document.getElementById("btnClearAll").innerText = t('btnClearAll');
+
+    document.getElementById("lblPadCount").innerText = t('lblPadCount');
+    document.getElementById("btnApplyPadCount").innerText = t('btnApply');
+    document.getElementById("lblColor").innerText = t('lblColor');
+    document.getElementById("tabBtnClearPad").innerText = t('btnClearPad');
+    document.getElementById("lblInstName").innerText = t('lblInstName');
+    document.getElementById("tabInstName").placeholder = t('placeholderInst');
+    document.getElementById("lblImgUrl").innerText = t('lblImgUrl');
+    document.getElementById("tabBtnUploadImg").innerText = t('btnFile');
+    document.getElementById("lblAudioUrl").innerText = t('lblAudioUrl');
+    document.getElementById("tabBtnUploadAudio").innerText = t('btnFile');
+    document.getElementById("tabBtnTestAudio").innerText = t('btnTestAudio');
+    document.getElementById("lblPreview").innerText = t('lblPreview');
+
+    document.getElementById("panelCharsTitle").innerText = t('panelCharsTitle');
+    document.getElementById("badgeChar1").innerText = `${t('charPrefix')} 1`;
+    document.getElementById("badgeChar2").innerText = `${t('charPrefix')} 2`;
+    document.getElementById("lblChar1Name").innerText = t('lblName');
+    document.getElementById("lblChar1Img").innerText = t('lblCharImg');
+    document.getElementById("lblChar2Name").innerText = t('lblName');
+    document.getElementById("lblChar2Img").innerText = t('lblCharImg');
+
+    document.getElementById("setupScreenTitle").innerText = t('setupScreenTitle');
+    document.getElementById("setupStep1Title").innerText = t('setupStep1');
+    document.getElementById("setupStep2Title").innerText = t('setupStep2');
+    document.getElementById("setupLevelTitle").innerText = t('setupStepLevel');
+    document.getElementById("levelName1").innerText = t('levelName1');
+    document.getElementById("levelDesc1").innerText = t('levelDesc1');
+    document.getElementById("levelName2").innerText = t('levelName2');
+    document.getElementById("levelDesc2").innerText = t('levelDesc2');
+
+    document.getElementById("lblTargetObj").innerText = t('lblTargetObj');
+    document.getElementById("lblTotalHits").innerText = t('lblTotalHits');
+    document.getElementById("btnRepeatSound").innerText = t('btnRepeatSound');
+    document.getElementById("btnNextRound").innerText = t('btnNextRound');
+    document.getElementById("adventurePlayerToken").title = t('tokenTooltip');
+
+    document.getElementById("btnContinueAdventure").innerText = t('btnContinueAdventure');
+    document.getElementById("victoryTitle").innerText = t('victoryTitle');
+    document.getElementById("victoryDesc").innerHTML = t('victoryDesc');
+    document.getElementById("btnRestartVictory").innerText = t('btnRestartVictory');
+
+    if (["Músic 1", "Músico 1", "Musician 1"].includes(characterData[0].name)) {
+        characterData[0].name = `${t('defaultCharPrefix')} 1`;
+    }
+    if (["Músic 2", "Músico 2", "Musician 2"].includes(characterData[1].name)) {
+        characterData[1].name = `${t('defaultCharPrefix')} 2`;
+    }
+
+    renderConfigTabs();
+    buildLaunchpadGrid();
+}
+
+let activePadCount = 8;
+let selectedTabIndex = 0;
+let currentMode = 'language';
+let navigationHistory = [];
+
+let padData = new Array(MAX_PADS).fill(null).map(() => ({
+    audioSrc: null,
+    imgSrc: null,
+    name: null,
+    bgColor: DEFAULT_BG_COLOR
+}));
+
+let characterData = [
+    { name: "Músic 1", imgSrc: null },
+    { name: "Músic 2", imgSrc: null }
+];
+
+let selectedCharIndex = 0;
+let selectedTargetGem = 'fire';
+
+const STONE_ORDER = ['fire', 'water', 'earth', 'air'];
+const HITS_PER_STONE = 10;
+
+let unlockedStones = {
+    fire: false,
+    water: false,
+    earth: false,
+    air: false
+};
+
+let gameHits = 0;
+let currentStoneHits = 0;
+let gameTotal = 0;
+let gameRoundSolved = false;
+let gameTargetIndices = [];
+let gameFoundIndices = [];
+let gameAudioInstances = [];
+let autoNextTimeoutId = null;
+let selectedLevel = 1;
+let activeAudioInstances = new Array(MAX_PADS).fill(null);
+
+let activeCharUploadIndex = 0;
+
+/* --- GENERADORS DE PEDRES ELEMENTALS DE FANTASIA --- */
+function getStoneElementHtml(stoneId, size = 32) {
+    if (stoneId === 'fire') {
+        return `
+        <div class="fantasy-gem-wrapper gem-anim-fire" style="width:${size}px; height:${size}px;">
+            <svg class="gem-svg-animated" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+                <defs>
+                    <radialGradient id="fireCore" cx="50%" cy="45%" r="55%">
+                        <stop offset="0%" stop-color="#fff9c4"/>
+                        <stop offset="30%" stop-color="#ff9f1a"/>
+                        <stop offset="70%" stop-color="#ff3838"/>
+                        <stop offset="100%" stop-color="#830a0a"/>
+                    </radialGradient>
+                    <linearGradient id="fireFacetLight" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+                        <stop offset="100%" stop-color="#ff4d4d" stop-opacity="0.1"/>
+                    </linearGradient>
+                    <linearGradient id="fireFacetDark" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#4a0000" stop-opacity="0.8"/>
+                        <stop offset="100%" stop-color="#ff3838" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                <circle class="gem-orbit" cx="50" cy="50" r="44" stroke="#ff9f1a" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.6"/>
+                <polygon points="50,8 84,34 74,84 50,94 26,84 16,34" fill="url(#fireCore)" stroke="#ffd32a" stroke-width="2"/>
+                <polygon points="50,8 84,34 65,42 50,24" fill="url(#fireFacetLight)"/>
+                <polygon points="50,8 16,34 35,42 50,24" fill="#ffffff" opacity="0.35"/>
+                <polygon points="16,34 35,42 26,84" fill="url(#fireFacetDark)"/>
+                <polygon points="84,34 65,42 74,84" fill="url(#fireFacetDark)"/>
+                <polygon points="50,24 65,42 60,72 50,80 40,72 35,42" fill="#fff200" opacity="0.3"/>
+                <polygon points="26,84 50,94 74,84 60,72 40,72" fill="#5e0000" opacity="0.6"/>
+                <circle class="gem-spark-1" cx="25" cy="24" r="3" fill="#fff200"/>
+                <circle class="gem-spark-2" cx="76" cy="20" r="2.5" fill="#ff9f1a"/>
+                <circle class="gem-spark-3" cx="50" cy="14" r="2" fill="#ffffff"/>
+            </svg>
+        </div>`;
+    } else if (stoneId === 'water') {
+        return `
+        <div class="fantasy-gem-wrapper gem-anim-water" style="width:${size}px; height:${size}px;">
+            <svg class="gem-svg-animated" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+                <defs>
+                    <radialGradient id="waterCore" cx="45%" cy="55%" r="55%">
+                        <stop offset="0%" stop-color="#e0ffff"/>
+                        <stop offset="35%" stop-color="#18dcff"/>
+                        <stop offset="75%" stop-color="#0066cc"/>
+                        <stop offset="100%" stop-color="#001f4d"/>
+                    </radialGradient>
+                    <linearGradient id="waterShine" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+                        <stop offset="100%" stop-color="#18dcff" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                <circle class="gem-orbit" cx="50" cy="54" r="42" stroke="#48dbfb" stroke-width="1.5" stroke-dasharray="10 6" opacity="0.55"/>
+                <path d="M50 8 C50 8 84 44 84 66 C84 84 69 94 50 94 C31 94 16 84 16 66 C16 44 50 8 50 8 Z" fill="url(#waterCore)" stroke="#7efff5" stroke-width="2"/>
+                <polygon points="50,8 70,48 50,40 30,48" fill="url(#waterShine)"/>
+                <polygon points="30,48 50,40 50,82 24,68" fill="#ffffff" opacity="0.22"/>
+                <polygon points="70,48 50,40 50,82 76,68" fill="#002b66" opacity="0.45"/>
+                <polygon points="24,68 50,82 76,68 50,94" fill="#001533" opacity="0.6"/>
+                <ellipse cx="38" cy="42" rx="5" ry="11" transform="rotate(-22 38 42)" fill="#ffffff" opacity="0.7"/>
+                <circle class="gem-spark-1" cx="24" cy="36" r="3" stroke="#7efff5" stroke-width="1.2" fill="rgba(255,255,255,0.3)"/>
+                <circle class="gem-spark-2" cx="76" cy="32" r="2.5" stroke="#7efff5" stroke-width="1.2" fill="rgba(255,255,255,0.3)"/>
+            </svg>
+        </div>`;
+    } else if (stoneId === 'earth') {
+        return `
+        <div class="fantasy-gem-wrapper gem-anim-earth" style="width:${size}px; height:${size}px;">
+            <svg class="gem-svg-animated" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+                <defs>
+                    <radialGradient id="earthCore" cx="50%" cy="50%" r="55%">
+                        <stop offset="0%" stop-color="#dfffbe"/>
+                        <stop offset="35%" stop-color="#2ed573"/>
+                        <stop offset="75%" stop-color="#007a33"/>
+                        <stop offset="100%" stop-color="#052e16"/>
+                    </radialGradient>
+                </defs>
+                <rect class="gem-orbit" x="18" y="18" width="64" height="64" rx="12" stroke="#ffd32a" stroke-width="1.5" stroke-dasharray="8 6" opacity="0.6"/>
+                <polygon points="34,10 66,10 88,32 88,68 66,90 34,90 12,68 12,32" fill="url(#earthCore)" stroke="#a3ffac" stroke-width="2"/>
+                <polygon points="38,24 62,24 74,36 74,64 62,76 38,76 26,64 26,36" fill="#7bed9f" opacity="0.28" stroke="#ffd32a" stroke-width="1.2"/>
+                <polygon points="34,10 66,10 62,24 38,24" fill="#ffffff" opacity="0.55"/>
+                <polygon points="12,32 34,10 38,24 26,36" fill="#ffffff" opacity="0.35"/>
+                <polygon points="66,10 88,32 74,36 62,24" fill="#004d1a" opacity="0.35"/>
+                <polygon points="12,68 34,90 38,76 26,64" fill="#003311" opacity="0.5"/>
+                <polygon points="88,68 66,90 62,76 74,64" fill="#00220b" opacity="0.65"/>
+                <path d="M40 34 L50 50 L62 40 M50 50 L46 66" stroke="#ffeaa7" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+                <circle class="gem-spark-1" cx="22" cy="22" r="2.8" fill="#ffd32a"/>
+                <circle class="gem-spark-2" cx="78" cy="76" r="2.5" fill="#ffd32a"/>
+            </svg>
+        </div>`;
+    } else if (stoneId === 'air') {
+        return `
+        <div class="fantasy-gem-wrapper gem-anim-air" style="width:${size}px; height:${size}px;">
+            <svg class="gem-svg-animated" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+                <defs>
+                    <radialGradient id="airCore" cx="50%" cy="50%" r="55%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="35%" stop-color="#c7ecee"/>
+                        <stop offset="70%" stop-color="#a29bfe"/>
+                        <stop offset="100%" stop-color="#4834d4"/>
+                    </radialGradient>
+                </defs>
+                <circle class="gem-orbit" cx="50" cy="50" r="44" stroke="#dfe6e9" stroke-width="1.8" stroke-dasharray="18 8 4 8" opacity="0.75"/>
+                <polygon points="50,6 68,36 94,50 68,64 50,94 32,64 6,50 32,36" fill="url(#airCore)" stroke="#ffffff" stroke-width="2"/>
+                <polygon points="50,6 68,36 50,50 32,36" fill="#ffffff" opacity="0.75"/>
+                <polygon points="6,50 32,36 50,50 32,64" fill="#dff9fb" opacity="0.45"/>
+                <polygon points="94,50 68,36 50,50 68,64" fill="#686de0" opacity="0.4"/>
+                <polygon points="50,94 68,64 50,50 32,64" fill="#30336b" opacity="0.55"/>
+                <polygon points="50,34 55,45 66,50 55,55 50,66 45,55 34,50 45,45" fill="#ffffff" opacity="0.9"/>
+                <circle class="gem-spark-1" cx="22" cy="24" r="2.5" fill="#ffffff"/>
+                <circle class="gem-spark-2" cx="78" cy="26" r="2.5" fill="#dfe6e9"/>
+                <circle class="gem-spark-3" cx="76" cy="76" r="2" fill="#ffffff"/>
+            </svg>
+        </div>`;
+    }
+    return '';
+}
+
+/* --- SISTEMA D'AUDIO DE CELEBRACIÓ, ENCERT I ERRADA (Web Audio API) --- */
+function playCorrectAnswerSound() {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+
+        const notes = [
+            { freq: 587.33, time: 0, dur: 0.12 },    // D5
+            { freq: 783.99, time: 0.09, dur: 0.12 }, // G5
+            { freq: 1046.5, time: 0.18, dur: 0.28 }  // C6
+        ];
+
+        notes.forEach(n => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(n.freq, ctx.currentTime + n.time);
+
+            gain.gain.setValueAtTime(0, ctx.currentTime + n.time);
+            gain.gain.linearRampToValueAtTime(0.28, ctx.currentTime + n.time + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.time + n.dur);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(ctx.currentTime + n.time);
+            osc.stop(ctx.currentTime + n.time + n.dur + 0.02);
+        });
+    } catch (e) {
+        console.log("AudioContext error:", e);
+    }
+}
+
+function playWrongAnswerSound() {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+
+        // Dues notes descendents breus per indicar l'errada amb suavitat
+        const notes = [
+            { freq: 311.13, time: 0, dur: 0.14 },    // Eb4
+            { freq: 233.08, time: 0.13, dur: 0.24 }  // Bb3
+        ];
+
+        notes.forEach(n => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(n.freq, ctx.currentTime + n.time);
+
+            gain.gain.setValueAtTime(0, ctx.currentTime + n.time);
+            gain.gain.linearRampToValueAtTime(0.24, ctx.currentTime + n.time + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.time + n.dur);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(ctx.currentTime + n.time);
+            osc.stop(ctx.currentTime + n.time + n.dur + 0.02);
+        });
+    } catch (e) {
+        console.log("AudioContext error:", e);
+    }
+}
+
+function playCelebrationFanfare() {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+
+        const notes = [
+            { freq: 523.25, time: 0, dur: 0.2 },
+            { freq: 659.25, time: 0.2, dur: 0.2 },
+            { freq: 783.99, time: 0.4, dur: 0.2 },
+            { freq: 1046.5, time: 0.6, dur: 0.5 },
+            { freq: 783.99, time: 1.1, dur: 0.15 },
+            { freq: 1046.5, time: 1.25, dur: 0.7 }
+        ];
+
+        notes.forEach(n => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(n.freq, ctx.currentTime + n.time);
+
+            gain.gain.setValueAtTime(0, ctx.currentTime + n.time);
+            gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + n.time + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.time + n.dur);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(ctx.currentTime + n.time);
+            osc.stop(ctx.currentTime + n.time + n.dur);
+        });
+    } catch (e) {
+        console.log("AudioContext error:", e);
+    }
+}
+
+/* --- SISTEMA D'ANIMACIÓ DE CONFETI --- */
+const confettiCanvas = document.getElementById("confettiCanvas");
+const confettiCtx = confettiCanvas.getContext("2d");
+let confettiParticles = [];
+let confettiAnimId = null;
+
+function resizeConfettiCanvas() {
+    if (!confettiCanvas) return;
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeConfettiCanvas);
+resizeConfettiCanvas();
+
+function launchConfetti(isVictory = false) {
+    if (!confettiCanvas) return;
+    const colors = ["#00ff66", "#ffcc00", "#38bdf8", "#ff4757", "#c084fc", "#ffffff"];
+    const count = isVictory ? 280 : 120;
+    for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+            x: Math.random() * confettiCanvas.width,
+            y: isVictory ? Math.random() * confettiCanvas.height : (Math.random() * confettiCanvas.height * 0.4 - confettiCanvas.height * 0.2),
+            w: Math.random() * 10 + 6,
+            h: Math.random() * 6 + 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * (isVictory ? 12 : 6),
+            vy: (Math.random() - 0.5) * (isVictory ? 8 : 0) + (isVictory ? 0 : (Math.random() * 4 + 3)),
+            angle: Math.random() * Math.PI * 2,
+            vAngle: (Math.random() - 0.5) * 0.2
+        });
+    }
+    if (!confettiAnimId) {
+        animateConfetti();
+    }
+}
+
+function animateConfetti() {
+    if (!confettiCtx || !confettiCanvas) return;
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+    for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.angle += p.vAngle;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.angle);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+
+        if (p.y > confettiCanvas.height + 20) {
+            confettiParticles.splice(i, 1);
+        }
+    }
+
+    if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+    } else {
+        confettiAnimId = null;
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+}
+
+function stopConfetti() {
+    confettiParticles = [];
+    if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+    }
+    if (confettiCtx && confettiCanvas) {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+}
+/* ------------------------------------- */
+
+const viewLanguage = document.getElementById("viewLanguage");
+const viewHome = document.getElementById("viewHome");
+const viewWorkspace = document.getElementById("viewWorkspace");
+const workspaceTitle = document.getElementById("workspaceTitle");
+const workspaceInfo = document.getElementById("workspaceInfo");
+const pinModalOverlay = document.getElementById("pinModalOverlay");
+const pinInput = document.getElementById("pinInput");
+const configMainTabs = document.getElementById("configMainTabs");
+const panelFiles = document.getElementById("panelFiles");
+const panelButtons = document.getElementById("panelButtons");
+const panelCharacters = document.getElementById("panelCharacters");
+const gameSetupScreen = document.getElementById("gameSetupScreen");
+const gamePanel = document.getElementById("gamePanel");
+const launchpadContainer = document.getElementById("launchpadContainer");
+const launchpad = document.getElementById("launchpad");
+const stoneWonModal = document.getElementById("stoneWonModal");
+const victoryModal = document.getElementById("victoryModal");
+
+const inputPadCount = document.getElementById("inputPadCount");
+const tabsBar = document.getElementById("tabsBar");
+const editorPadBadge = document.getElementById("editorPadBadge");
+const tabInstName = document.getElementById("tabInstName");
+const tabImgUrl = document.getElementById("tabImgUrl");
+const tabAudioUrl = document.getElementById("tabAudioUrl");
+const tabBgColor = document.getElementById("tabBgColor");
+const editorPreviewBox = document.getElementById("editorPreviewBox");
+const editorPreviewName = document.getElementById("editorPreviewName");
+
+const char1Name = document.getElementById("char1Name");
+const char1Img = document.getElementById("char1Img");
+const char1PreviewBox = document.getElementById("char1PreviewBox");
+
+const char2Name = document.getElementById("char2Name");
+const char2Img = document.getElementById("char2Img");
+const char2PreviewBox = document.getElementById("char2PreviewBox");
+
+const fileInputJSON = document.getElementById("fileInputJSON");
+const fileInputAudio = document.getElementById("fileInputAudio");
+const fileInputImage = document.getElementById("fileInputImage");
+const fileInputCharImage = document.getElementById("fileInputCharImage");
+
+function applyLoadedConfigObject(parsed) {
+    if (!parsed) return false;
+    if (Array.isArray(parsed.padData)) {
+        activePadCount = Math.min(MAX_PADS, Math.max(1, parsed.activePadCount || 8));
+        inputPadCount.value = activePadCount;
+        for (let i = 0; i < MAX_PADS; i++) {
+            const item = parsed.padData[i] || {};
+            padData[i] = {
+                audioSrc: item.audioSrc || null,
+                imgSrc: item.imgSrc || null,
+                name: item.name || null,
+                bgColor: item.bgColor || DEFAULT_BG_COLOR
+            };
+        }
+    }
+    if (Array.isArray(parsed.characterData)) {
+        characterData = parsed.characterData.map((c, idx) => ({
+            name: c.name || `${t('defaultCharPrefix')} ${idx + 1}`,
+            imgSrc: c.imgSrc || null
+        }));
+    }
+    return true;
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+    let loadedFromEmbedded = false;
+    const embeddedEl = document.getElementById("embedded-config-data");
+    if (embeddedEl && embeddedEl.textContent.trim() !== "null" && embeddedEl.textContent.trim() !== "") {
+        try {
+            const parsedEmbedded = JSON.parse(embeddedEl.textContent);
+            loadedFromEmbedded = applyLoadedConfigObject(parsedEmbedded);
+        } catch (e) {
+            console.log("Error:", e);
+        }
+    }
+
+    if (!loadedFromEmbedded) {
+        const saved = localStorage.getItem("audicio_config_v3");
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                applyLoadedConfigObject(parsed);
+            } catch (e) {
+                console.log("Sense config prèvia.");
+            }
+        }
+    }
+    applyTranslations();
+    loadCharactersIntoEditor();
+    buildLaunchpadGrid();
+    renderConfigTabs();
+});
+
+document.getElementById("navConfig").addEventListener("click", () => {
+    pinInput.value = "";
+    pinModalOverlay.classList.add("open");
+    setTimeout(() => pinInput.focus(), 100);
+});
+
+document.getElementById("pinCancelBtn").addEventListener("click", () => {
+    pinModalOverlay.classList.remove("open");
+});
+
+function verifyPin() {
+    if (pinInput.value === CORRECT_PIN) {
+        pinModalOverlay.classList.remove("open");
+        switchView('config');
+    } else {
+        alert(t('pinWrong'));
+        pinInput.value = "";
+        pinInput.focus();
+    }
+}
+
+document.getElementById("pinSubmitBtn").addEventListener("click", verifyPin);
+pinInput.addEventListener("keydown", (e) => {
+    if (e.key === 'Enter') verifyPin();
+});
+
+document.querySelectorAll(".config-main-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".config-main-tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.getAttribute("data-panel");
+        
+        panelFiles.style.display = (target === 'files') ? 'flex' : 'none';
+        panelButtons.style.display = (target === 'buttons') ? 'flex' : 'none';
+        panelCharacters.style.display = (target === 'characters') ? 'flex' : 'none';
+
+        launchpadContainer.style.display = (target === 'buttons') ? 'flex' : 'none';
+        if (target === 'buttons') {
+            requestAnimationFrame(() => applyResponsiveGridLayout());
+        }
+    });
+});
+
+window.addEventListener("resize", () => {
+    if (currentMode === 'listen' || currentMode === 'game') {
+        applyResponsiveGridLayout();
+    }
+    if (currentMode === 'game') {
+        updateAdventureProgress();
+    }
+});
+
+function applyResponsiveGridLayout() {
+    if (currentMode === 'config') {
+        const cols = Math.min(activePadCount, 8);
+        launchpad.style.gridTemplateColumns = `repeat(${cols}, minmax(90px, 140px))`;
+        launchpad.style.gridTemplateRows = "auto";
+        return;
+    }
+
+    const rect = launchpadContainer.getBoundingClientRect();
+    const availW = Math.max(200, rect.width - 28);
+    const availH = Math.max(200, rect.height - 28);
+    const gap = 12;
+
+    let bestCols = 1;
+    let bestRows = activePadCount;
+    let bestArea = 0;
+
+    for (let cols = 1; cols <= activePadCount; cols++) {
+        const rows = Math.ceil(activePadCount / cols);
+        const cellW = (availW - gap * (cols - 1)) / cols;
+        const cellH = (availH - gap * (rows - 1)) / rows;
+
+        if (cellW <= 0 || cellH <= 0) continue;
+
+        const effectiveW = Math.min(cellW, cellH * 1.6);
+        const effectiveH = Math.min(cellH, cellW * 1.6);
+        const area = effectiveW * effectiveH;
+
+        if (area > bestArea) {
+            bestArea = area;
+            bestCols = cols;
+            bestRows = rows;
+        }
+    }
+
+    launchpad.style.gridTemplateColumns = `repeat(${bestCols}, minmax(0, 1fr))`;
+    launchpad.style.gridTemplateRows = `repeat(${bestRows}, minmax(0, 1fr))`;
+}
+
+function buildLaunchpadGrid() {
+    launchpad.innerHTML = "";
+
+    for (let i = 0; i < activePadCount; i++) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "pad-wrapper";
+
+        const pad = document.createElement("button");
+        pad.className = "pad";
+        pad.id = `pad-${i}`;
+        pad.innerHTML = `
+            <span class="pad-number-badge">#${i + 1}</span>
+            <div class="pad-content"><div class="pad-name">${t('padPrefix')} ${i + 1}</div></div>
+        `;
+
+        pad.addEventListener("click", () => {
+            if (currentMode === 'config') {
+                document.querySelectorAll(".config-main-tab-btn").forEach(b => b.classList.remove("active"));
+                document.querySelector('[data-panel="buttons"]').classList.add("active");
+                panelFiles.style.display = 'none';
+                panelButtons.style.display = 'flex';
+                panelCharacters.style.display = 'none';
+                launchpadContainer.style.display = 'flex';
+                selectConfigTab(i);
+                reproducirPad(i, pad);
+            } else if (currentMode === 'game') {
+                handleGameGuess(i, pad);
+            } else {
+                reproducirPad(i, pad);
+            }
+        });
+
+        pad.addEventListener("dragover", (e) => {
+            if (currentMode !== 'config') return;
+            e.preventDefault();
+            pad.classList.add("dragover");
+        });
+
+        pad.addEventListener("dragleave", () => {
+            pad.classList.remove("dragover");
+        });
+
+        pad.addEventListener("drop", (e) => {
+            if (currentMode !== 'config') return;
+            e.preventDefault();
+            pad.classList.remove("dragover");
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                document.querySelectorAll(".config-main-tab-btn").forEach(b => b.classList.remove("active"));
+                document.querySelector('[data-panel="buttons"]').classList.add("active");
+                panelFiles.style.display = 'none';
+                panelButtons.style.display = 'flex';
+                panelCharacters.style.display = 'none';
+                launchpadContainer.style.display = 'flex';
+                selectConfigTab(i);
+                processFile(file, i);
+            }
+        });
+
+        wrapper.appendChild(pad);
+        launchpad.appendChild(wrapper);
+        renderPad(i);
+    }
+
+    requestAnimationFrame(() => applyResponsiveGridLayout());
+}
+
+function renderPad(index) {
+    const padEl = document.getElementById(`pad-${index}`);
+    if (!padEl) return;
+    const data = padData[index];
+    const padContent = padEl.querySelector('.pad-content');
+
+    padEl.classList.remove("correct-guess", "wrong-guess", "disabled-pad", "found-highlight");
+    padEl.style.backgroundColor = data.bgColor || DEFAULT_BG_COLOR;
+
+    if (data.imgSrc) {
+        padEl.style.backgroundImage = `url('${data.imgSrc}')`;
+    } else {
+        padEl.style.backgroundImage = 'none';
+    }
+
+    if ((currentMode === 'listen' || currentMode === 'game') && !data.audioSrc) {
+        padEl.classList.add("disabled-pad");
+    }
+
+    const displayName = data.name || `${t('padPrefix')} ${index + 1}`;
+    padContent.innerHTML = `<div class="pad-name">${displayName}</div>`;
+}
+
+function clearAutoNextTimer() {
+    if (autoNextTimeoutId !== null) {
+        clearTimeout(autoNextTimeoutId);
+        autoNextTimeoutId = null;
+    }
+}
+
+function switchView(mode, options = {}) {
+    const recordHistory = options.recordHistory !== undefined ? options.recordHistory : true;
+    clearAutoNextTimer();
+    stopAllAudio();
+    stopConfetti();
+    stoneWonModal.classList.remove("open");
+    victoryModal.classList.remove("open");
+
+    if (mode === 'language') {
+        navigationHistory = [];
+    } else if (recordHistory && currentMode && currentMode !== mode) {
+        navigationHistory.push(currentMode);
+    }
+
+    currentMode = mode;
+
+    document.body.classList.toggle("mode-config", mode === 'config');
+
+    viewLanguage.classList.remove("active");
+    viewHome.classList.remove("active");
+    viewWorkspace.classList.remove("active");
+
+    if (mode === 'language') {
+        viewLanguage.classList.add("active");
+        return;
+    }
+
+    if (mode === 'home') {
+        viewHome.classList.add("active");
+        return;
+    }
+
+    viewWorkspace.classList.add("active");
+
+    configMainTabs.style.display = (mode === 'config') ? 'flex' : 'none';
+    panelFiles.style.display = (mode === 'config') ? 'flex' : 'none';
+    panelButtons.style.display = 'none';
+    panelCharacters.style.display = 'none';
+    gameSetupScreen.style.display = (mode === 'setup-game') ? 'flex' : 'none';
+    gamePanel.style.display = (mode === 'game') ? 'flex' : 'none';
+
+    if (mode === 'config') {
+        document.querySelectorAll(".config-main-tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelector('[data-panel="files"]').classList.add("active");
+        panelFiles.style.display = 'flex';
+        launchpadContainer.style.display = 'none';
+    } else if (mode === 'setup-game') {
+        launchpadContainer.style.display = 'none';
+        renderGameSetupScreen();
+    } else {
+        launchpadContainer.style.display = 'flex';
+    }
+
+    if (mode === 'listen') {
+        workspaceTitle.innerText = t('titleListen');
+        workspaceTitle.style.color = "#00ff66";
+        workspaceInfo.innerHTML = t('infoListen');
+    } else if (mode === 'config') {
+        workspaceTitle.innerText = t('titleConfig');
+        workspaceTitle.style.color = "#38bdf8";
+        workspaceInfo.innerHTML = t('infoConfig');
+        renderConfigTabs();
+    } else if (mode === 'setup-game') {
+        workspaceTitle.innerText = t('titleSetup');
+        workspaceTitle.style.color = "#ffcc00";
+        workspaceInfo.innerHTML = t('infoSetup');
+    } else if (mode === 'game') {
+        workspaceTitle.innerText = t('titleGame');
+        workspaceTitle.style.color = "#ffcc00";
+        workspaceInfo.innerHTML = t('infoGame');
+    }
+
+    if (mode !== 'setup-game') {
+        buildLaunchpadGrid();
+    }
+}
+
+function goToPreviousPage() {
+    if (victoryModal.classList.contains("open")) {
+        victoryModal.classList.remove("open");
+        stopConfetti();
+        return;
+    }
+
+    if (stoneWonModal.classList.contains("open")) {
+        stoneWonModal.classList.remove("open");
+        stopConfetti();
+        return;
+    }
+
+    if (pinModalOverlay.classList.contains("open")) {
+        pinModalOverlay.classList.remove("open");
+        return;
+    }
+
+    if (currentMode === 'language') {
+        return;
+    }
+
+    if (navigationHistory.length > 0) {
+        const prevMode = navigationHistory.pop();
+        switchView(prevMode, { recordHistory: false });
+    } else if (currentMode !== 'home') {
+        switchView('home', { recordHistory: false });
+    } else {
+        switchView('language', { recordHistory: false });
+    }
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        e.preventDefault();
+        goToPreviousPage();
+    }
+});
+
+document.getElementById("navListen").addEventListener("click", () => switchView('listen'));
+document.getElementById("navGame").addEventListener("click", () => switchView('setup-game'));
+document.getElementById("navChangeLang").addEventListener("click", () => switchView('language'));
+document.getElementById("btnBackHome").addEventListener("click", () => switchView('home'));
+
+function renderConfigTabs() {
+    if (selectedTabIndex >= activePadCount) {
+        selectedTabIndex = 0;
+    }
+    tabsBar.innerHTML = "";
+
+    for (let i = 0; i < activePadCount; i++) {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (i === selectedTabIndex ? " active" : "") + (padData[i].audioSrc ? " has-audio" : "");
+        const shortLabel = padData[i].name ? `${t('padPrefix')} ${i + 1}: ${padData[i].name}` : `${t('padPrefix')} ${i + 1}`;
+        btn.innerText = shortLabel.length > 16 ? shortLabel.substring(0, 14) + "…" : shortLabel;
+        btn.addEventListener("click", () => selectConfigTab(i));
+        tabsBar.appendChild(btn);
+    }
+
+    loadTabIntoEditor(selectedTabIndex);
+    loadCharactersIntoEditor();
+}
+
+function selectConfigTab(index) {
+    selectedTabIndex = index;
+    renderConfigTabs();
+}
+
+function loadTabIntoEditor(index) {
+    const data = padData[index];
+    editorPadBadge.innerText = `${t('padPrefix')} #${index + 1}`;
+    tabInstName.value = data.name || "";
+    tabImgUrl.value = (data.imgSrc && !data.imgSrc.startsWith("data:")) ? data.imgSrc : (data.imgSrc ? t('localImg') : "");
+    tabAudioUrl.value = (data.audioSrc && !data.audioSrc.startsWith("data:")) ? data.audioSrc : (data.audioSrc ? t('localAudio') : "");
+    tabBgColor.value = data.bgColor || DEFAULT_BG_COLOR;
+
+    updateEditorPreview();
+}
+
+function updateCharacterPreview(index) {
+    const char = characterData[index];
+    const box = (index === 0) ? char1PreviewBox : char2PreviewBox;
+    if (char.imgSrc) {
+        box.style.backgroundImage = `url('${char.imgSrc}')`;
+        box.innerText = "";
+    } else {
+        box.style.backgroundImage = "none";
+        box.innerText = "👤";
+    }
+}
+
+function loadCharactersIntoEditor() {
+    char1Name.value = characterData[0].name || "";
+    char1Img.value = (characterData[0].imgSrc && !characterData[0].imgSrc.startsWith("data:")) ? characterData[0].imgSrc : (characterData[0].imgSrc ? t('localImg') : "");
+    updateCharacterPreview(0);
+    
+    char2Name.value = characterData[1].name || "";
+    char2Img.value = (characterData[1].imgSrc && !characterData[1].imgSrc.startsWith("data:")) ? characterData[1].imgSrc : (characterData[1].imgSrc ? t('localImg') : "");
+    updateCharacterPreview(1);
+}
+
+char1Name.addEventListener("input", (e) => { characterData[0].name = e.target.value.trim() || `${t('defaultCharPrefix')} 1`; });
+char1Img.addEventListener("input", (e) => {
+    const val = e.target.value.trim();
+    if (val !== t('localImg') && !val.startsWith("[")) {
+        characterData[0].imgSrc = val || null;
+        updateCharacterPreview(0);
+    }
+});
+
+char2Name.addEventListener("input", (e) => { characterData[1].name = e.target.value.trim() || `${t('defaultCharPrefix')} 2`; });
+char2Img.addEventListener("input", (e) => {
+    const val = e.target.value.trim();
+    if (val !== t('localImg') && !val.startsWith("[")) {
+        characterData[1].imgSrc = val || null;
+        updateCharacterPreview(1);
+    }
+});
+
+const charUploadBtn1 = document.getElementById("char1UploadBtn");
+if (charUploadBtn1) {
+    charUploadBtn1.addEventListener("click", () => { activeCharUploadIndex = 0; fileInputCharImage.click(); });
+}
+const charUploadBtn2 = document.getElementById("char2UploadBtn");
+if (charUploadBtn2) {
+    charUploadBtn2.addEventListener("click", () => { activeCharUploadIndex = 1; fileInputCharImage.click(); });
+}
+
+fileInputCharImage.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (file && file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            characterData[activeCharUploadIndex].imgSrc = evt.target.result;
+            loadCharactersIntoEditor();
+        };
+        reader.readAsDataURL(file);
+    }
+    fileInputCharImage.value = "";
+});
+
+function updateEditorPreview() {
+    const data = padData[selectedTabIndex];
+    editorPreviewBox.style.backgroundColor = data.bgColor || DEFAULT_BG_COLOR;
+    editorPreviewBox.style.backgroundImage = data.imgSrc ? `url('${data.imgSrc}')` : "none";
+    editorPreviewName.innerText = data.name || `${t('padPrefix')} ${selectedTabIndex + 1}`;
+}
+
+document.getElementById("btnApplyPadCount").addEventListener("click", () => {
+    let val = parseInt(inputPadCount.value, 10);
+    if (isNaN(val) || val < 1) val = 1;
+    if (val > MAX_PADS) val = MAX_PADS;
+    inputPadCount.value = val;
+    activePadCount = val;
+    if (selectedTabIndex >= activePadCount) selectedTabIndex = activePadCount - 1;
+    renderConfigTabs();
+    buildLaunchpadGrid();
+});
+
+tabInstName.addEventListener("input", (e) => {
+    padData[selectedTabIndex].name = e.target.value.trim() || null;
+    updateEditorPreview();
+    renderPad(selectedTabIndex);
+    const activeTabEl = tabsBar.children[selectedTabIndex];
+    if (activeTabEl) {
+        const shortLabel = padData[selectedTabIndex].name ? `${t('padPrefix')} ${selectedTabIndex + 1}: ${padData[selectedTabIndex].name}` : `${t('padPrefix')} ${selectedTabIndex + 1}`;
+        activeTabEl.innerText = shortLabel.length > 16 ? shortLabel.substring(0, 14) + "…" : shortLabel;
+    }
+});
+
+tabImgUrl.addEventListener("input", (e) => {
+    const val = e.target.value.trim();
+    if (val === t('localImg') || val.startsWith("[")) return;
+    padData[selectedTabIndex].imgSrc = val || null;
+    updateEditorPreview();
+    renderPad(selectedTabIndex);
+});
+
+tabAudioUrl.addEventListener("input", (e) => {
+    const val = e.target.value.trim();
+    if (val === t('localAudio') || val.startsWith("[")) return;
+    stopPadAudio(selectedTabIndex);
+    padData[selectedTabIndex].audioSrc = val || null;
+    renderPad(selectedTabIndex);
+    const activeTabEl = tabsBar.children[selectedTabIndex];
+    if (activeTabEl) {
+        activeTabEl.classList.toggle("has-audio", Boolean(padData[selectedTabIndex].audioSrc));
+    }
+});
+
+tabBgColor.addEventListener("input", (e) => {
+    padData[selectedTabIndex].bgColor = e.target.value;
+    updateEditorPreview();
+    renderPad(selectedTabIndex);
+});
+
+document.getElementById("tabBtnClearPad").addEventListener("click", () => {
+    stopPadAudio(selectedTabIndex);
+    padData[selectedTabIndex] = {
+        audioSrc: null,
+        imgSrc: null,
+        name: null,
+        bgColor: DEFAULT_BG_COLOR
+    };
+    renderConfigTabs();
+    renderPad(selectedTabIndex);
+});
+
+document.getElementById("tabBtnTestAudio").addEventListener("click", () => {
+    const padEl = document.getElementById(`pad-${selectedTabIndex}`);
+    if (padEl) reproducirPad(selectedTabIndex, padEl);
+});
+
+document.getElementById("tabBtnUploadImg").addEventListener("click", () => fileInputImage.click());
+document.getElementById("tabBtnUploadAudio").addEventListener("click", () => fileInputAudio.click());
+
+fileInputImage.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (file) processFile(file, selectedTabIndex);
+    fileInputImage.value = "";
+});
+
+fileInputAudio.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (file) processFile(file, selectedTabIndex);
+    fileInputAudio.value = "";
+});
+
+function processFile(file, index) {
+    if (file.type.startsWith("audio/")) {
+        stopPadAudio(index);
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            padData[index].audioSrc = e.target.result;
+            if (!padData[index].name) {
+                padData[index].name = file.name.replace(/\.[^/.]+$/, "");
+            }
+            renderConfigTabs();
+            renderPad(index);
+        };
+        reader.readAsDataURL(file);
+    } else if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            padData[index].imgSrc = e.target.result;
+            renderConfigTabs();
+            renderPad(index);
+        };
+        reader.readAsDataURL(file);
+    } else {
+        alert(t('alertInvalidFile'));
+    }
+}
+
+function stopPadAudio(index) {
+    if (activeAudioInstances[index]) {
+        activeAudioInstances[index].pause();
+        activeAudioInstances[index].currentTime = 0;
+        activeAudioInstances[index] = null;
+    }
+    const padEl = document.getElementById(`pad-${index}`);
+    if (padEl) padEl.classList.remove("playing");
+}
+
+function stopAllAudio() {
+    for (let i = 0; i < MAX_PADS; i++) {
+        stopPadAudio(i);
+    }
+    stopGameAudio();
+}
+
+function stopGameAudio() {
+    gameAudioInstances.forEach(a => {
+        try {
+            a.pause();
+            a.currentTime = 0;
+        } catch (e) {}
+    });
+    gameAudioInstances = [];
+}
+
+function reproducirPad(index, padEl) {
+    const data = padData[index];
+    if (!data || !data.audioSrc) return;
+
+    if (activeAudioInstances[index]) {
+        stopPadAudio(index);
+        padEl.classList.add("active");
+        setTimeout(() => padEl.classList.remove("active"), 150);
+        return;
+    }
+
+    const audio = new Audio(data.audioSrc);
+    activeAudioInstances[index] = audio;
+    padEl.classList.add("playing");
+
+    audio.play().catch(e => {
+        console.log("Error:", e);
+        stopPadAudio(index);
+    });
+
+    audio.onended = () => stopPadAudio(index);
+    padEl.classList.add("active");
+    setTimeout(() => padEl.classList.remove("active"), 150);
+}
+
+function renderGameSetupScreen() {
+    document.getElementById("setupIconFire").innerHTML = getStoneElementHtml('fire', 42);
+    document.getElementById("setupIconWater").innerHTML = getStoneElementHtml('water', 42);
+    document.getElementById("setupIconEarth").innerHTML = getStoneElementHtml('earth', 42);
+    document.getElementById("setupIconAir").innerHTML = getStoneElementHtml('air', 42);
+
+    STONE_ORDER.forEach(stoneId => {
+        const card = document.querySelector(`.setup-gem-card[data-gem="${stoneId}"]`);
+        if (!card) return;
+        card.classList.remove("selected", "completed");
+        const spanEl = card.querySelector("span");
+
+        if (unlockedStones[stoneId]) {
+            card.classList.add("completed");
+            spanEl.innerText = t('gemObtained');
+        } else {
+            spanEl.innerText = getStoneName(stoneId);
+            if (stoneId === selectedTargetGem) {
+                card.classList.add("selected");
+            }
+        }
+    });
+
+    document.querySelectorAll(".setup-level-card").forEach(card => {
+        card.classList.toggle("selected", Number(card.dataset.level) === selectedLevel);
+    });
+
+    const charGrid = document.getElementById("setupCharGrid");
+    charGrid.innerHTML = "";
+
+    characterData.forEach((char, idx) => {
+        const card = document.createElement("div");
+        card.className = "setup-char-card" + (idx === selectedCharIndex ? " selected" : "");
+        card.onclick = () => {
+            selectedCharIndex = idx;
+            renderGameSetupScreen();
+        };
+
+        const imgDiv = document.createElement("div");
+        imgDiv.className = "setup-char-avatar";
+        if (char.imgSrc) {
+            imgDiv.style.backgroundImage = `url('${char.imgSrc}')`;
+        } else {
+            imgDiv.innerHTML = "👤";
+        }
+
+        const nameSpan = document.createElement("span");
+        nameSpan.innerText = char.name || `${t('defaultCharPrefix')} ${idx + 1}`;
+
+        card.appendChild(imgDiv);
+        card.appendChild(nameSpan);
+        charGrid.appendChild(card);
+    });
+
+    const currentActiveChar = characterData[selectedCharIndex] || characterData[0];
+    document.getElementById("btnStartActualGame").innerText = `${t('btnContinueWith')} ${currentActiveChar.name}`;
+}
+
+function selectSetupLevel(level) {
+    selectedLevel = level;
+    renderGameSetupScreen();
+}
+
+function selectSetupGem(stoneId) {
+    if (unlockedStones[stoneId]) return;
+    selectedTargetGem = stoneId;
+    renderGameSetupScreen();
+}
+
+document.getElementById("btnStartActualGame").addEventListener("click", () => {
+    switchView('game');
+    currentStoneHits = 0;
+    updateGemsDisplay();
+    updateScoreDisplay();
+    updateActivePlayerDisplay();
+    updateTargetGemInfo();
+    buildAdventureTrack();
+    updateAdventureProgress();
+    nextGameRound();
+});
+
+function updateTargetGemInfo() {
+    document.getElementById("currentTargetGemName").innerText = getStoneName(selectedTargetGem);
+    document.getElementById("currentTargetGemIcon").innerHTML = getStoneElementHtml(selectedTargetGem, 24);
+    document.getElementById("stoneProgressHits").innerText = currentStoneHits;
+    document.getElementById("currentLevelLabel").innerText = `${t('lblLevel')} ${selectedLevel}`;
+}
+
+function buildAdventureTrack() {
+    const stepsContainer = document.getElementById("adventureTrackSteps");
+    stepsContainer.innerHTML = "";
+    for (let i = 0; i <= HITS_PER_STONE; i++) {
+        const dot = document.createElement("div");
+        dot.className = "adventure-step-dot" + (i === 0 ? " reached" : "");
+        dot.id = `step-dot-${i}`;
+        stepsContainer.appendChild(dot);
+    }
+}
+
+function updateAdventureProgress() {
+    const token = document.getElementById("adventurePlayerToken");
+    const container = document.getElementById("adventureTrackContainer");
+    const trackWidth = container.clientWidth - 32;
+    const stepWidth = trackWidth / HITS_PER_STONE;
+    
+    const leftPx = 16 + (currentStoneHits * stepWidth);
+    token.style.left = `${leftPx}px`;
+
+    for (let i = 0; i <= HITS_PER_STONE; i++) {
+        const dot = document.getElementById(`step-dot-${i}`);
+        if (dot) {
+            dot.classList.toggle("reached", i <= currentStoneHits);
+        }
+    }
+
+    const char = characterData[selectedCharIndex] || characterData[0];
+    const avatarEl = document.getElementById("adventureTokenAvatar");
+    if (char.imgSrc) {
+        avatarEl.style.backgroundImage = `url('${char.imgSrc}')`;
+        avatarEl.innerText = "";
+    } else {
+        avatarEl.style.backgroundImage = "none";
+        avatarEl.innerText = "👤";
+        avatarEl.style.fontSize = "0.85rem";
+    }
+}
+
+function updateActivePlayerDisplay() {
+    const char = characterData[selectedCharIndex] || characterData[0];
+    document.getElementById("activePlayerName").innerText = char.name;
+    const avatar = document.getElementById("activePlayerAvatar");
+    if (char.imgSrc) {
+        avatar.style.backgroundImage = `url('${char.imgSrc}')`;
+        avatar.innerText = "";
+    } else {
+        avatar.style.backgroundImage = "none";
+        avatar.innerText = "👤";
+    }
+}
+
+function updateScoreDisplay() {
+    document.getElementById("scoreHits").innerText = gameHits;
+}
+
+function updateGemsDisplay() {
+    const container = document.getElementById("gemsListContainer");
+    container.innerHTML = "";
+
+    STONE_ORDER.forEach(stoneId => {
+        const badge = document.createElement("div");
+        badge.className = `gem-badge` + (unlockedStones[stoneId] ? " unlocked" : "");
+        badge.innerHTML = `${getStoneElementHtml(stoneId, 20)} ${getStoneName(stoneId)}`;
+        container.appendChild(badge);
+    });
+}
+
+function nextGameRound() {
+    clearAutoNextTimer();
+    stopAllAudio();
+    stopConfetti();
+    gameRoundSolved = false;
+    gameFoundIndices = [];
+
+    for (let i = 0; i < activePadCount; i++) {
+        renderPad(i);
+    }
+
+    const configuredIndices = [];
+    for (let i = 0; i < activePadCount; i++) {
+        if (padData[i].audioSrc) configuredIndices.push(i);
+    }
+
+    const msgEl = document.getElementById("gameMessage");
+
+    const soundsPerRound = (selectedLevel === 2) ? 2 : 1;
+    const minPads = (selectedLevel === 2) ? 3 : 2;
+
+    if (configuredIndices.length < minPads) {
+        gameTargetIndices = [];
+        msgEl.innerHTML = (selectedLevel === 2) ? t('gameNeed3Pads') : t('gameNeed2Pads');
+        msgEl.style.color = "#ff4757";
+        return;
+    }
+
+    gameTargetIndices = pickGameTargets(configuredIndices, soundsPerRound, gameTargetIndices);
+    msgEl.innerText = (soundsPerRound === 2) ? t('gameWhichInst2') : t('gameWhichInst');
+    msgEl.style.color = "#ffffff";
+
+    playTargetSound();
+}
+
+function pickGameTargets(pool, count, previous) {
+    let result = [];
+    for (let attempt = 0; attempt < 15; attempt++) {
+        const shuffled = pool.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        result = shuffled.slice(0, count);
+        const sameAsBefore = previous.length === result.length && result.every(idx => previous.includes(idx));
+        if (!sameAsBefore) break;
+    }
+    return result;
+}
+
+function playTargetSound() {
+    if (!gameTargetIndices.length) return;
+    stopGameAudio();
+
+    gameTargetIndices.forEach(idx => {
+        const src = padData[idx].audioSrc;
+        if (!src) return;
+        const audio = new Audio(src);
+        audio.volume = (gameTargetIndices.length > 1) ? 0.85 : 1;
+        gameAudioInstances.push(audio);
+    });
+
+    gameAudioInstances.forEach(audio => audio.play().catch(e => console.log(e)));
+}
+
+function highlightFoundPads() {
+    for (let i = 0; i < activePadCount; i++) {
+        const el = document.getElementById(`pad-${i}`);
+        if (!el) continue;
+        const found = gameFoundIndices.includes(i);
+        el.classList.toggle("found-highlight", found);
+    }
+}
+
+function handleGameGuess(index, padEl) {
+    if (!gameTargetIndices.length || gameRoundSolved || !padData[index].audioSrc) return;
+    if (gameFoundIndices.includes(index)) return;
+
+    if (selectedLevel === 1) stopGameAudio();
+
+    gameTotal++;
+    const msgEl = document.getElementById("gameMessage");
+
+    if (gameTargetIndices.includes(index)) {
+        gameFoundIndices.push(index);
+        padEl.classList.add("correct-guess");
+        highlightFoundPads();
+
+        const padLabel = (i) => padData[i].name || `${t('padPrefix')} ${i + 1}`;
+
+        if (gameFoundIndices.length < gameTargetIndices.length) {
+            msgEl.innerHTML = t('gameCorrectPartial').replace('{inst}', padLabel(index));
+            msgEl.style.color = "#00ff66";
+            return;
+        }
+
+        stopGameAudio();
+        gameHits++;
+        currentStoneHits++;
+        gameRoundSolved = true;
+        const instName = gameFoundIndices.map(padLabel).join(` ${t('andWord')} `);
+        
+        updateScoreDisplay();
+        updateTargetGemInfo();
+        updateGemsDisplay();
+        updateAdventureProgress();
+
+        if (currentStoneHits >= HITS_PER_STONE) {
+            unlockedStones[selectedTargetGem] = true;
+            const completedStoneKey = selectedTargetGem;
+            const allUnlocked = STONE_ORDER.every(id => unlockedStones[id]);
+
+            if (allUnlocked) {
+                triggerVictoryFinalScreen();
+            } else {
+                triggerSingleStoneWonScreen(completedStoneKey);
+            }
+        } else {
+            msgEl.innerHTML = t(gameTargetIndices.length > 1 ? 'gameCorrect2' : 'gameCorrect').replace('{inst}', instName);
+            msgEl.style.color = "#00ff66";
+            playCorrectAnswerSound();
+            launchConfetti(false);
+            clearAutoNextTimer();
+            autoNextTimeoutId = setTimeout(() => {
+                if (currentMode === 'game' && gameRoundSolved) {
+                    nextGameRound();
+                }
+            }, AUTO_NEXT_DELAY_MS);
+        }
+
+    } else {
+        padEl.classList.add("wrong-guess");
+        msgEl.innerHTML = t('gameWrong');
+        msgEl.style.color = "#ff4757";
+        playWrongAnswerSound();
+        updateScoreDisplay();
+    }
+}
+
+function triggerSingleStoneWonScreen(stoneId) {
+    playCelebrationFanfare();
+    launchConfetti(true);
+
+    const char = characterData[selectedCharIndex] || characterData[0];
+    const avatarEl = document.getElementById("stoneWonAvatar");
+    if (char.imgSrc) {
+        avatarEl.style.backgroundImage = `url('${char.imgSrc}')`;
+        avatarEl.innerText = "";
+    } else {
+        avatarEl.style.backgroundImage = "none";
+        avatarEl.innerText = "👤";
+    }
+
+    const stoneLocalName = getStoneName(stoneId);
+    document.getElementById("stoneWonIconBig").innerHTML = getStoneElementHtml(stoneId, 76);
+    document.getElementById("stoneWonTitle").innerText = t('stoneWonTitle').replace('{STONE}', stoneLocalName.toUpperCase());
+    document.getElementById("stoneWonDesc").innerHTML = t('stoneWonDesc')
+        .replace('{char}', char.name)
+        .replace('{stone}', stoneLocalName);
+
+    stoneWonModal.classList.add("open");
+}
+
+document.getElementById("btnContinueAdventure").addEventListener("click", () => {
+    stoneWonModal.classList.remove("open");
+    stopConfetti();
+
+    const nextStone = STONE_ORDER.find(id => !unlockedStones[id]);
+    if (nextStone) {
+        selectedTargetGem = nextStone;
+    }
+    currentStoneHits = 0;
+    switchView('setup-game');
+});
+
+function triggerVictoryFinalScreen() {
+    playCelebrationFanfare();
+    launchConfetti(true);
+
+    const char = characterData[selectedCharIndex] || characterData[0];
+    const avatarEl = document.getElementById("victoryAvatar");
+    if (char.imgSrc) {
+        avatarEl.style.backgroundImage = `url('${char.imgSrc}')`;
+        avatarEl.innerText = "";
+    } else {
+        avatarEl.style.backgroundImage = "none";
+        avatarEl.innerText = "👤";
+    }
+
+    document.getElementById("vicStoneFire").innerHTML = getStoneElementHtml('fire', 48);
+    document.getElementById("vicStoneWater").innerHTML = getStoneElementHtml('water', 48);
+    document.getElementById("vicStoneEarth").innerHTML = getStoneElementHtml('earth', 48);
+    document.getElementById("vicStoneAir").innerHTML = getStoneElementHtml('air', 48);
+
+    victoryModal.classList.add("open");
+}
+
+document.getElementById("btnRestartVictory").addEventListener("click", () => {
+    victoryModal.classList.remove("open");
+    stopConfetti();
+    unlockedStones = { fire: false, water: false, earth: false, air: false };
+    gameHits = 0;
+    currentStoneHits = 0;
+    switchView('home');
+});
+
+document.getElementById("btnRepeatSound").addEventListener("click", () => {
+    clearAutoNextTimer();
+    playTargetSound();
+});
+document.getElementById("btnNextRound").addEventListener("click", nextGameRound);
+
+document.getElementById("btnSaveFile").addEventListener("click", () => {
+    const exportObj = {
+        activePadCount: activePadCount,
+        padData: padData,
+        characterData: characterData
+    };
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportObj));
+    const downloadAnchor = document.createElement("a");
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", "audicio_config.json");
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+});
+
+document.getElementById("btnExportHTML").addEventListener("click", () => {
+    clearAutoNextTimer();
+    stopAllAudio();
+    stopConfetti();
+    const exportObj = {
+        activePadCount: activePadCount,
+        padData: padData,
+        characterData: characterData
+    };
+
+    const docClone = document.documentElement.cloneNode(true);
+    const bodyClone = docClone.querySelector("body");
+    if (bodyClone) bodyClone.classList.remove("mode-config");
+
+    const viewLangClone = docClone.querySelector("#viewLanguage");
+    if (viewLangClone) viewLangClone.classList.add("active");
+
+    const viewHomeClone = docClone.querySelector("#viewHome");
+    if (viewHomeClone) viewHomeClone.classList.remove("active");
+
+    const viewWorkspaceClone = docClone.querySelector("#viewWorkspace");
+    if (viewWorkspaceClone) viewWorkspaceClone.classList.remove("active");
+
+    const launchpadClone = docClone.querySelector("#launchpad");
+    if (launchpadClone) launchpadClone.innerHTML = "";
+
+    const tabsBarClone = docClone.querySelector("#tabsBar");
+    if (tabsBarClone) tabsBarClone.innerHTML = "";
+
+    const embeddedScriptClone = docClone.querySelector("#embedded-config-data");
+    if (embeddedScriptClone) {
+        embeddedScriptClone.textContent = JSON.stringify(exportObj).replace(/</g, "\u003c");
+    }
+
+    const fullHtml = "<!DOCTYPE html>\n" + docClone.outerHTML;
+    const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+
+    const downloadAnchor = document.createElement("a");
+    downloadAnchor.href = url;
+    downloadAnchor.download = "audicio_app_configurada.html";
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+document.getElementById("btnLoadFile").addEventListener("click", () => fileInputJSON.click());
+
+fileInputJSON.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+        try {
+            const loaded = JSON.parse(evt.target.result);
+            stopAllAudio();
+            if (applyLoadedConfigObject(loaded)) {
+                selectedTabIndex = 0;
+                renderConfigTabs();
+                buildLaunchpadGrid();
+                alert(t('alertConfigLoaded'));
+            } else {
+                alert(t('alertInvalidJson'));
+            }
+        } catch (err) {
+            alert(t('alertErrorJson'));
+        }
+    };
+    reader.readAsText(file);
+    fileInputJSON.value = "";
+});
+
+document.getElementById("btnClearAll").addEventListener("click", () => {
+    if (confirm(t('confirmClearAll'))) {
+        stopAllAudio();
+        padData = new Array(MAX_PADS).fill(null).map(() => ({
+            audioSrc: null,
+            imgSrc: null,
+            name: null,
+            bgColor: DEFAULT_BG_COLOR
+        }));
+        characterData = [
+            { name: `${t('defaultCharPrefix')} 1`, imgSrc: null },
+            { name: `${t('defaultCharPrefix')} 2`, imgSrc: null }
+        ];
+        selectedTabIndex = 0;
+        renderConfigTabs();
+        buildLaunchpadGrid();
+    }
+});
+</script>
+
+</body></html>
